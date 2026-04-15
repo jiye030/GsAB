@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>사업영역 &lt; GS건설 [A — Editorial]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --black:     #111111;
+      --dark:      #1A1A1A;
+      --mid:       #666666;
+      --light:     #999999;
+      --lighter:   #BBBBBB;
+      --border:    #E0E0DE;
+      --off-white: #F6F6F4;
+      --white:     #FFFFFF;
+      --logo-green:#006B3C;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+    body {
+      font-family:'Noto Sans KR',sans-serif;
+      background:var(--off-white);
+      color:var(--black);
+      overflow-x:hidden;
+    }
+    .page { display:none; }
+    .page.active { display:block; }
+    [data-go] { cursor:pointer; }
+
+    /* ─── GNB ─── */
+    .gnb-wrap {
+      position:fixed; top:0; left:0; right:0;
+      z-index:1000;
+    }
+    .gnb {
+      height:64px;
+      display:flex; align-items:center;
+      padding:0 44px;
+      /* 기본: 완전 투명 */
+      background:transparent;
+      border-bottom:1px solid transparent;
+      transition:background 0.4s ease, border-color 0.4s ease;
+      position:relative;
+    }
+    /* 스크롤 후: 다크 반투명 고정 */
+    .gnb.scrolled {
+      background:rgba(18,24,28,0.88);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border-bottom-color:rgba(255,255,255,0.06);
+    }
+    /* 텍스트 다크 모드 (밝은 배경 위) */
+    .gnb.light-text .gnb-logo-text,
+    .gnb.light-text .gnb-nav > li > a { color:rgba(255,255,255,0.88); }
+    .gnb.dark-text .gnb-logo-text,
+    .gnb.dark-text .gnb-nav > li > a { color:rgba(0,0,0,0.82); }
+    .gnb.light-text .gnb-icon svg { stroke:rgba(255,255,255,0.82); }
+    .gnb.dark-text .gnb-icon svg { stroke:rgba(0,0,0,0.72); }
+    /* 호버 */
+    .gnb.light-text .gnb-nav > li > a:hover { color:white; }
+    .gnb.dark-text .gnb-nav > li > a:hover { color:black; }
+
+    /* Logo */
+    .gnb-logo {
+      display:flex; align-items:center; gap:10px;
+      cursor:pointer; flex-shrink:0; text-decoration:none;
+      transition:opacity 0.2s;
+    }
+    .gnb-logo:hover { opacity:0.82; }
+    .gnb-logo-mark { width:34px; height:34px; flex-shrink:0; }
+    .gnb-logo-text {
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:15px; font-weight:700;
+      color:white; letter-spacing:0.5px;
+      transition:color 0.3s;
+    }
+
+    /* Nav */
+    .gnb-nav {
+      display:flex; gap:0;
+      list-style:none; margin:0 auto;
+    }
+    .gnb-nav > li { position:relative; }
+    .gnb-nav > li > a {
+      display:block;
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:12.5px; font-weight:400;
+      color:rgba(255,255,255,0.88); text-decoration:none;
+      letter-spacing:0.2px; white-space:nowrap;
+      padding:0 16px; line-height:64px;
+      transition:color 0.2s;
+    }
+    .gnb-nav > li > a:hover,
+    .gnb-nav > li > a.active { color:white; font-weight:500; }
+
+    /* Dropdown */
+    .gnb-drop {
+      display:none;
+      position:absolute; top:64px; left:50%;
+      transform:translateX(-50%);
+      background:rgba(18,24,28,0.95);
+      backdrop-filter:blur(12px);
+      border-top:1px solid rgba(255,255,255,0.1);
+      box-shadow:0 16px 40px rgba(0,0,0,0.4);
+      min-width:152px; padding:10px 0; z-index:999;
+    }
+    .gnb-nav > li:hover > .gnb-drop { display:block; }
+    .gnb-drop a {
+      display:block;
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:12px; font-weight:300;
+      color:rgba(255,255,255,0.65); text-decoration:none;
+      padding:8px 20px; white-space:nowrap;
+      transition:color 0.15s, background 0.15s;
+    }
+    .gnb-drop a:hover { color:white; background:rgba(255,255,255,0.05); }
+
+    /* Icons */
+    .gnb-icons {
+      display:flex; gap:4px; align-items:center; flex-shrink:0;
+    }
+    .gnb-icon {
+      width:36px; height:36px;
+      display:flex; align-items:center; justify-content:center;
+      background:none; border:none; cursor:pointer;
+    }
+    .gnb-icon svg {
+      width:19px; height:19px;
+      stroke:rgba(255,255,255,0.82); fill:none; stroke-width:1.5;
+      transition:stroke 0.2s;
+    }
+    .gnb-icon:hover svg { stroke:white; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes heroZoom {
+      from { transform:scale(1.07); }
+      to   { transform:scale(1.0); }
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── SHARED ─── */
+    .display-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(68px,8.5vw,112px);
+      font-weight:700; line-height:0.9;
+      letter-spacing:2px; color:var(--black);
+    }
+    .eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:300;
+      letter-spacing:3.5px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45); display:block; margin-bottom:20px;
+    }
+    .scroll-hint {
+      display:flex; align-items:center; gap:14px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,0.35);
+    }
+    .scroll-hint-line { width:38px; height:1px; background:rgba(255,255,255,0.25); }
+
+
+    /* ─── FOOTER ─── */
+    .footer {
+      background:var(--off-white);
+      border-top:1px solid var(--border);
+      padding:52px 80px 40px;
+    }
+
+    /* 메뉴 + Family Site 행 */
+    .footer-menu-row {
+      display:flex; align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:48px;
+    }
+
+    /* 메뉴 2컬럼 그리드 */
+    .foot-menu-grid {
+      display:grid; grid-template-columns:220px 1fr;
+      gap:0 0; flex:1;
+    }
+    .foot-menu-col { display:flex; flex-direction:column; gap:18px; }
+    .foot-menu-col a {
+      font-size:13.5px; font-weight:400;
+      color:var(--black); text-decoration:none;
+      letter-spacing:0.2px; line-height:1;
+      transition:opacity 0.2s;
+    }
+    .foot-menu-col a:hover { opacity:0.55; }
+    /* 개인정보처리방침 강조 */
+    .foot-menu-col a.privacy { font-weight:700; }
+
+    /* Family Site */
+    .foot-site-area { flex-shrink:0; position:relative; }
+    .btn-family {
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:13px; font-weight:400;
+      color:var(--black); text-decoration:none;
+      display:flex; align-items:center; gap:10px;
+      cursor:pointer; border:none; background:none; padding:0;
+      border-bottom:1px solid var(--black); padding-bottom:6px;
+      min-width:180px; justify-content:space-between;
+      transition:opacity 0.2s;
+    }
+    .btn-family:hover { opacity:0.6; }
+    .btn-family .chevron {
+      font-size:11px; transition:transform 0.25s;
+      line-height:1;
+    }
+    .btn-family.open .chevron { transform:rotate(180deg); }
+
+    .familyList {
+      display:none; position:absolute; right:0; top:calc(100% + 4px);
+      background:white; border:1px solid var(--border);
+      box-shadow:0 8px 24px rgba(0,0,0,0.1);
+      padding:20px 24px; min-width:360px; z-index:200;
+    }
+    .familyList.open { display:block; }
+    .familyList ul { list-style:none; display:flex; flex-direction:column; gap:12px; }
+    .familyList li { display:flex; align-items:baseline; gap:16px; }
+    .link_tit {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9px; font-weight:600; letter-spacing:2px;
+      text-transform:uppercase; color:var(--mid);
+      flex-shrink:0; width:46px;
+    }
+    .links { display:flex; flex-wrap:wrap; gap:4px 14px; }
+    .links a {
+      font-size:12px; font-weight:300;
+      color:var(--black); text-decoration:none;
+      transition:opacity 0.2s;
+    }
+    .links a:hover { opacity:0.5; }
+
+    /* 하단 Copyright + SNS 행 */
+    .footer-bottom-row {
+      display:flex; align-items:center;
+      justify-content:space-between;
+      padding-top:0;
+    }
+    .foot-copy {
+      font-size:12.5px; font-weight:300;
+      color:var(--mid); letter-spacing:0.3px;
+    }
+    .foot-social { display:flex; gap:8px; }
+    .foot-social a {
+      width:38px; height:38px; border-radius:50%;
+      background:var(--dark);
+      display:flex; align-items:center; justify-content:center;
+      transition:opacity 0.2s; text-decoration:none;
+    }
+    .foot-social a:hover { opacity:0.7; }
+    .foot-social svg { width:16px; height:16px; fill:white; }
+
+    /* ══════════════════════════════════════
+       A안 — EDITORIAL LONG-FORM
+       수직 시네마틱 / 좌우 비대칭 스플릿
+    ══════════════════════════════════════ */
+
+    /* ───────── PAGE 1 / 사업영역 ───────── */
+
+    /* HERO — split 60/40 */
+    .biz-hero {
+      min-height:100dvh; position:relative; overflow:hidden;
+      display:grid; grid-template-columns:1.55fr 1fr;
+      align-items:end;
+    }
+    .biz-hero-bg {
+      position:absolute; inset:0;
+      background:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=80') center/cover;
+      animation:heroZoom 14s ease forwards;
+    }
+    .biz-hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(96deg,rgba(0,0,0,0.86) 0%,rgba(0,0,0,0.55) 50%,rgba(0,0,0,0.18) 100%);
+    }
+    .biz-hero-content {
+      position:relative; z-index:1;
+      padding:0 80px 84px;
+      animation:fadeUp 0.9s 0.3s ease both;
+    }
+    .biz-hero-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(64px,7.6vw,116px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:white; margin-bottom:34px;
+    }
+    .biz-hero-desc {
+      font-size:13.5px; font-weight:300;
+      color:rgba(255,255,255,0.62); line-height:2;
+      max-width:430px; margin-bottom:48px;
+    }
+    .biz-hero-meta {
+      position:relative; z-index:1;
+      padding:0 80px 84px 0;
+      border-left:1px solid rgba(255,255,255,0.18);
+      padding-left:48px;
+      align-self:end;
+      animation:fadeUp 0.9s 0.55s ease both;
+    }
+    .bhm-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:300;
+      letter-spacing:3.4px; text-transform:uppercase;
+      color:rgba(255,255,255,0.42); display:block; margin-bottom:32px;
+    }
+    .bhm-row {
+      display:flex; flex-direction:column; gap:6px;
+      padding:24px 0; border-top:1px solid rgba(255,255,255,0.1);
+    }
+    .bhm-row:last-of-type { border-bottom:1px solid rgba(255,255,255,0.1); }
+    .bhm-row-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:400;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45);
+    }
+    .bhm-row-val {
+      font-family:'Titillium Web',sans-serif;
+      font-size:28px; font-weight:600; line-height:1;
+      color:white; letter-spacing:0.5px;
+    }
+    .bhm-row-val small {
+      font-size:13px; font-weight:300;
+      color:rgba(255,255,255,0.55); margin-left:6px;
+    }
+
+    /* 5개 사업 — 풀폭 100dvh 시퀀스 (스크롤 시퀀스) */
+    .biz-section { background:var(--off-white); padding:0; }
+    .biz-section-intro {
+      padding:140px 80px 100px;
+      display:flex; align-items:flex-end; justify-content:space-between;
+      border-bottom:1px solid var(--border);
+    }
+    .bsi-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); margin-bottom:14px; display:block;
+    }
+    .bsi-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(72px,9vw,128px);
+      font-weight:700; line-height:0.88; letter-spacing:1.5px;
+      color:var(--black);
+    }
+    .bsi-desc {
+      font-size:13px; font-weight:300;
+      color:var(--mid); line-height:2;
+      max-width:340px;
+    }
+
+    .biz-seq { display:flex; flex-direction:column; }
+    .biz-row {
+      min-height:88vh; display:grid;
+      grid-template-columns:1fr 1fr; align-items:stretch;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;
+    }
+    .biz-row:nth-child(even) { direction:rtl; }
+    .biz-row:nth-child(even) > * { direction:ltr; }
+    .biz-row-img {
+      position:relative; overflow:hidden;
+      background:#222;
+    }
+    .biz-row-img img {
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(28%) brightness(0.86);
+      transition:transform 1s cubic-bezier(0.25,0.46,0.45,0.94),filter 0.6s;
+    }
+    .biz-row:hover .biz-row-img img {
+      transform:scale(1.045);
+      filter:grayscale(8%) brightness(0.94);
+    }
+    .biz-row-img-tag {
+      position:absolute; left:32px; top:32px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400; letter-spacing:2.6px;
+      text-transform:uppercase; color:rgba(255,255,255,0.7);
+      padding:8px 14px; border:1px solid rgba(255,255,255,0.28);
+      backdrop-filter:blur(8px);
+    }
+    .biz-row-body {
+      padding:88px 88px 88px 92px;
+      display:flex; flex-direction:column; justify-content:center;
+      background:var(--off-white);
+    }
+    .br-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:13px; font-weight:600;
+      color:var(--mid); letter-spacing:2.5px;
+      margin-bottom:30px; display:flex; align-items:center; gap:18px;
+    }
+    .br-num::after {
+      content:''; flex:1; height:1px; background:var(--border);
+      max-width:120px;
+    }
+    .br-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(56px,5.6vw,82px);
+      font-weight:700; line-height:0.95; letter-spacing:1px;
+      color:var(--black); margin-bottom:14px;
+    }
+    .br-kr {
+      font-size:18px; font-weight:500;
+      color:var(--mid); margin-bottom:38px;
+      letter-spacing:-0.3px;
+    }
+    .br-desc {
+      font-size:13.5px; font-weight:300;
+      color:var(--mid); line-height:2;
+      max-width:480px; margin-bottom:48px;
+    }
+    .br-cta {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11.5px; font-weight:600;
+      letter-spacing:2px; text-transform:uppercase;
+      color:var(--black); display:inline-flex; align-items:center;
+      gap:14px; padding-bottom:10px;
+      border-bottom:1px solid var(--black);
+      width:fit-content; transition:gap 0.3s;
+    }
+    .br-cta svg { width:16px; height:11px; stroke:currentColor; fill:none; stroke-width:1.6; }
+    .biz-row:hover .br-cta { gap:24px; }
+
+    /* Featured Project — full-bleed */
+    .proj-feature {
+      position:relative; min-height:92vh; overflow:hidden;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:80px;
+    }
+    .pf-bg {
+      position:absolute; inset:0;
+      background:url('https://images.pexels.com/photos/15970032/pexels-photo-15970032.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover;
+    }
+    .pf-bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(0deg,rgba(0,0,0,0.92) 0%,rgba(0,0,0,0.55) 45%,rgba(0,0,0,0.05) 100%);
+    }
+    .pf-tag-row {
+      position:relative; z-index:1;
+      display:flex; gap:10px; margin-bottom:28px; align-items:center;
+    }
+    .pf-tag {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400; letter-spacing:2px;
+      text-transform:uppercase; padding:8px 14px;
+      border:1px solid rgba(255,255,255,0.32);
+      color:rgba(255,255,255,0.86);
+    }
+    .pf-tag.white {
+      background:white; color:var(--black);
+      border-color:white; font-weight:600;
+    }
+    .pf-year {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; color:rgba(255,255,255,0.55);
+      letter-spacing:2px; margin-left:6px;
+    }
+    .pf-title {
+      position:relative; z-index:1;
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(58px,7.2vw,108px);
+      font-weight:700; line-height:0.92; letter-spacing:1.5px;
+      color:white; margin-bottom:34px; max-width:14ch;
+    }
+    .pf-bottom {
+      position:relative; z-index:1;
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:80px;
+    }
+    .pf-desc {
+      font-size:13.5px; font-weight:300;
+      color:rgba(255,255,255,0.7); line-height:2;
+      max-width:520px;
+    }
+    .pf-stats {
+      display:flex; gap:54px; flex-shrink:0;
+    }
+    .pf-stat { display:flex; flex-direction:column; gap:6px; }
+    .pf-stat-v {
+      font-family:'Titillium Web',sans-serif;
+      font-size:38px; font-weight:600; line-height:1;
+      color:white; letter-spacing:0.5px;
+    }
+    .pf-stat-l {
+      font-size:10.5px; font-weight:300;
+      color:rgba(255,255,255,0.5); letter-spacing:1.2px;
+      text-transform:uppercase;
+    }
+    .pf-cta-row {
+      position:relative; z-index:1;
+      margin-top:44px; display:flex; gap:18px;
+    }
+    .btn-light, .btn-ghost-w {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11.5px; font-weight:600;
+      letter-spacing:2px; text-transform:uppercase;
+      padding:18px 28px; display:inline-flex; align-items:center;
+      gap:14px; cursor:pointer; transition:all 0.3s;
+      text-decoration:none;
+    }
+    .btn-light { background:white; color:var(--black); border:1px solid white; }
+    .btn-light:hover { background:transparent; color:white; }
+    .btn-ghost-w {
+      background:transparent; color:white;
+      border:1px solid rgba(255,255,255,0.4);
+    }
+    .btn-ghost-w:hover { border-color:white; background:rgba(255,255,255,0.06); }
+    .btn-light svg, .btn-ghost-w svg {
+      width:16px; height:11px; stroke:currentColor; fill:none; stroke-width:1.6;
+    }
+
+    /* Key Numbers — 4 large rows */
+    .key-nums {
+      background:var(--off-white); padding:120px 80px;
+      display:flex; flex-direction:column;
+    }
+    .kn-intro {
+      padding-bottom:60px; margin-bottom:30px;
+      border-bottom:1px solid var(--border);
+    }
+    .kn-intro span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .kn-intro h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:var(--black);
+    }
+    .kn-row {
+      display:grid; grid-template-columns:1.4fr 1fr 1fr;
+      align-items:end; padding:42px 0;
+      border-bottom:1px solid var(--border);
+      gap:40px;
+    }
+    .kn-row-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:var(--mid);
+    }
+    .kn-row-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(72px,9vw,140px);
+      font-weight:700; line-height:0.85; letter-spacing:0.5px;
+      color:var(--black); white-space:nowrap;
+    }
+    .kn-row-desc {
+      font-size:13px; font-weight:300;
+      color:var(--mid); line-height:1.85;
+      max-width:340px; padding-bottom:12px;
+    }
+
+    /* ───────── PAGE 2 / 프로젝트 상세 ───────── */
+
+    /* 시네마틱 히어로 — split */
+    .proj-hero {
+      min-height:100dvh; position:relative; overflow:hidden;
+      display:grid; grid-template-columns:1.1fr 1fr;
+    }
+    .proj-hero-bg {
+      position:relative; overflow:hidden;
+    }
+    .proj-hero-bg::before {
+      content:''; position:absolute; inset:0;
+      background:url('https://images.pexels.com/photos/10407689/pexels-photo-10407689.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover;
+      animation:heroZoom 14s ease forwards;
+    }
+    .proj-hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(270deg,rgba(0,0,0,0.7) 0%,rgba(0,0,0,0.25) 60%,transparent 100%);
+    }
+    .proj-hero-side {
+      background:var(--dark); padding:80px 72px;
+      display:flex; flex-direction:column; justify-content:space-between;
+      position:relative;
+    }
+    .proj-bc {
+      display:flex; align-items:center; gap:10px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:300;
+      color:rgba(255,255,255,0.42); letter-spacing:0.8px;
+      animation:fadeUp 0.8s 0.2s ease both;
+    }
+    .proj-bc a {
+      color:rgba(255,255,255,0.42); text-decoration:none;
+      cursor:pointer; transition:color 0.2s;
+    }
+    .proj-bc a:hover { color:white; }
+    .proj-bc .sep { color:rgba(255,255,255,0.25); }
+    .proj-hero-body { animation:fadeUp 0.9s 0.4s ease both; }
+    .proj-tags {
+      display:flex; gap:8px; margin-bottom:30px; flex-wrap:wrap;
+    }
+    .ptag {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400; letter-spacing:2px;
+      text-transform:uppercase; padding:8px 13px;
+      border:1px solid rgba(255,255,255,0.25);
+      color:rgba(255,255,255,0.78);
+    }
+    .ptag.bold {
+      background:white; color:var(--black);
+      border-color:white; font-weight:600;
+    }
+    .proj-hero-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(48px,5.6vw,82px);
+      font-weight:700; line-height:0.94; letter-spacing:1px;
+      color:white; margin-bottom:24px;
+    }
+    .proj-hero-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:13px; font-weight:300;
+      color:rgba(255,255,255,0.5); letter-spacing:0.6px;
+      line-height:1.7;
+    }
+
+    /* 프로젝트 정보 — sticky 라벨 + 라지 답변 */
+    .proj-info {
+      background:var(--off-white); padding:140px 80px 120px;
+    }
+    .proj-info-hd {
+      display:flex; align-items:flex-end; justify-content:space-between;
+      padding-bottom:80px; border-bottom:1px solid var(--border);
+      margin-bottom:30px;
+    }
+    .pi-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .pi-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:var(--black);
+    }
+    .pi-note {
+      font-size:13px; font-weight:300;
+      color:var(--mid); line-height:2;
+      max-width:340px;
+    }
+    .pi-row {
+      display:grid; grid-template-columns:240px 1fr;
+      gap:60px; padding:48px 0;
+      border-bottom:1px solid var(--border);
+      align-items:start;
+    }
+    .pi-row-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:var(--mid); padding-top:10px;
+    }
+    .pi-row-val {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(28px,3.4vw,48px);
+      font-weight:600; line-height:1.15; letter-spacing:0;
+      color:var(--black);
+    }
+    .pi-row-val small {
+      display:block; font-family:'Noto Sans KR',sans-serif;
+      font-size:13px; font-weight:300;
+      color:var(--mid); margin-top:10px; letter-spacing:-0.2px;
+    }
+    .pi-overview {
+      margin-top:72px; padding-top:60px;
+      border-top:1px solid var(--border);
+      display:grid; grid-template-columns:240px 1fr; gap:60px;
+    }
+    .pi-overview p {
+      font-size:14.5px; font-weight:300;
+      color:var(--black); line-height:2;
+      max-width:760px;
+    }
+
+    /* Highlights — 다크, 3 horizontal rows */
+    .proj-special {
+      background:var(--dark); padding:140px 80px;
+    }
+    .ps-hd {
+      padding-bottom:80px; margin-bottom:60px;
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+    .ps-hd span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,0.4); display:block; margin-bottom:14px;
+    }
+    .ps-hd h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:white;
+    }
+    .ps-hd h2 .alt {
+      color:rgba(255,255,255,0.32); font-weight:300;
+    }
+    .ps-row {
+      display:grid; grid-template-columns:200px 280px 1fr;
+      gap:60px; padding:54px 0;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      align-items:center;
+    }
+    .ps-row-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45);
+    }
+    .ps-row-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(56px,6vw,86px);
+      font-weight:700; line-height:0.9; letter-spacing:0.5px;
+      color:white;
+    }
+    .ps-row-desc {
+      font-size:13.5px; font-weight:300;
+      color:rgba(255,255,255,0.62); line-height:2;
+      max-width:540px;
+    }
+
+    /* 타임라인 — 세로 (좌측 sticky 연도, 우측 콘텐츠) */
+    .proj-tl-v {
+      background:var(--off-white); padding:140px 80px 120px;
+    }
+    .ptv-hd {
+      padding-bottom:60px; margin-bottom:80px;
+      border-bottom:1px solid var(--border);
+    }
+    .ptv-hd span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .ptv-hd h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:var(--black);
+    }
+    .ptv-grid {
+      display:grid; grid-template-columns:1fr 2.2fr;
+      gap:80px; align-items:start;
+    }
+    .ptv-rail {
+      position:sticky; top:120px;
+      align-self:start;
+    }
+    .ptv-rail-track {
+      position:relative; width:2px; height:280px;
+      background:var(--border); margin-left:8px;
+    }
+    .ptv-rail-fill {
+      position:absolute; left:0; top:0; width:100%;
+      background:var(--black); height:0%;
+      transition:height 0.6s ease;
+    }
+    .ptv-rail-yr {
+      font-family:'Titillium Web',sans-serif;
+      font-size:14px; font-weight:600;
+      color:var(--mid); letter-spacing:1.5px;
+      margin-top:24px; padding-left:24px;
+    }
+    .ptv-rail-yr strong {
+      display:block;
+      font-size:clamp(64px,7vw,108px);
+      font-weight:700; line-height:0.85;
+      color:var(--black); margin-top:10px;
+    }
+    .ptv-steps {
+      display:flex; flex-direction:column; gap:0;
+    }
+    .ptv-step {
+      padding:60px 0; border-bottom:1px solid var(--border);
+      opacity:0.35; transition:opacity 0.5s ease;
+      cursor:pointer;
+    }
+    .ptv-step.active, .ptv-step:hover { opacity:1; }
+    .ptv-step:first-child { padding-top:0; }
+    .ptv-step-meta {
+      display:flex; align-items:center; gap:18px;
+      margin-bottom:24px;
+    }
+    .ptv-step-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2px; color:var(--mid);
+      padding:6px 12px; border:1px solid var(--border);
+    }
+    .ptv-step-yr {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11.5px; font-weight:400;
+      letter-spacing:1.6px; color:var(--mid);
+      text-transform:uppercase;
+    }
+    .ptv-step-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(34px,3.8vw,52px);
+      font-weight:700; line-height:1; letter-spacing:0.5px;
+      color:var(--black); margin-bottom:8px;
+    }
+    .ptv-step-kr {
+      font-size:18px; font-weight:500;
+      color:var(--mid); margin-bottom:24px;
+      letter-spacing:-0.3px;
+    }
+    .ptv-step-body {
+      font-size:14px; font-weight:300;
+      color:var(--black); line-height:2;
+      max-width:640px; margin-bottom:30px;
+    }
+    .ptv-step-img {
+      width:100%; max-width:640px; aspect-ratio:16/9; overflow:hidden;
+      background:#222;
+    }
+    .ptv-step-img img {
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(20%);
+      transition:filter 0.5s, transform 0.8s;
+    }
+    .ptv-step:hover .ptv-step-img img {
+      filter:grayscale(0%); transform:scale(1.04);
+    }
+
+    /* 갤러리 — 풀폭 1컷씩 세로 시퀀스 */
+    .proj-gal-v {
+      background:var(--off-white); padding:120px 0 0;
+    }
+    .pgv-hd {
+      padding:0 80px 60px;
+      display:flex; align-items:flex-end; justify-content:space-between;
+      border-bottom:1px solid var(--border); margin-bottom:0;
+    }
+    .pgv-hd span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .pgv-hd h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1.5px;
+      color:var(--black);
+    }
+    .pgv-hd-meta {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      color:var(--mid); letter-spacing:1.5px;
+    }
+    .pgv-frame {
+      padding:80px 0; border-bottom:1px solid var(--border);
+    }
+    .pgv-img {
+      width:100%; max-width:1280px; margin:0 auto;
+      aspect-ratio:21/9; overflow:hidden;
+    }
+    .pgv-img img {
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(15%);
+      transition:filter 0.6s;
+    }
+    .pgv-frame:hover .pgv-img img { filter:grayscale(0%); }
+    .pgv-cap {
+      max-width:1280px; margin:34px auto 0;
+      display:grid; grid-template-columns:60px 1fr 1fr;
+      gap:40px; align-items:start;
+    }
+    .pgv-cap-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:13px; font-weight:600;
+      color:var(--mid); letter-spacing:1.5px;
+    }
+    .pgv-cap-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:18px; font-weight:600;
+      color:var(--black); letter-spacing:0;
+      line-height:1.4;
+    }
+    .pgv-cap-meta {
+      font-size:12px; font-weight:300;
+      color:var(--mid); line-height:1.85;
+      letter-spacing:-0.2px;
+    }
+
+    /* Back nav */
+    .back-nav-a {
+      background:var(--off-white); padding:80px 80px 100px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-top:1px solid var(--border);
+    }
+    .btn-back-a {
+      font-family:'Titillium Web',sans-serif;
+      font-size:13px; font-weight:600;
+      letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--black); display:inline-flex; align-items:center;
+      gap:18px; background:none; border:none; cursor:pointer;
+      padding-bottom:8px; border-bottom:1px solid var(--black);
+      transition:gap 0.3s;
+    }
+    .btn-back-a:hover { gap:28px; }
+    .btn-back-a svg {
+      width:18px; height:14px; stroke:currentColor; fill:none; stroke-width:1.6;
+    }
+    .back-meta-a {
+      font-family:'Titillium Web',sans-serif;
+      font-size:12px; font-weight:300;
+      color:var(--mid); text-decoration:none;
+      letter-spacing:1px;
+    }
+    .back-meta-a:hover { color:var(--black); }
+
+    /* ───────── 반응형 ───────── */
+    @media (max-width:1199px){
+      /* 태블릿 */
+      .biz-hero { grid-template-columns:1fr; }
+      .biz-hero-content { padding:120px 56px 60px; }
+      .biz-hero-meta { padding:0 56px 80px; border-left:none; border-top:1px solid rgba(255,255,255,0.18); padding-top:48px; }
+      .biz-section-intro { padding:100px 56px 70px; flex-direction:column; align-items:flex-start; gap:40px; }
+      .biz-row { grid-template-columns:1fr; min-height:auto; }
+      .biz-row:nth-child(even) { direction:ltr; }
+      .biz-row-img { aspect-ratio:16/10; }
+      .biz-row-body { padding:64px 56px; }
+      .proj-feature { min-height:auto; padding:80px 56px; }
+      .pf-bottom { flex-direction:column; align-items:flex-start; gap:50px; }
+      .pf-stats { gap:42px; flex-wrap:wrap; }
+      .key-nums { padding:90px 56px; }
+      .kn-row { grid-template-columns:1fr; gap:14px; padding:36px 0; }
+      .kn-row-num { font-size:clamp(64px,12vw,108px); }
+      .proj-hero { grid-template-columns:1fr; }
+      .proj-hero-bg { min-height:46vh; }
+      .proj-hero-side { padding:60px 56px; }
+      .proj-info { padding:90px 56px; }
+      .proj-info-hd { flex-direction:column; align-items:flex-start; gap:32px; padding-bottom:60px; }
+      .pi-row { grid-template-columns:1fr; gap:18px; padding:36px 0; }
+      .pi-overview { grid-template-columns:1fr; gap:18px; }
+      .proj-special { padding:90px 56px; }
+      .ps-row { grid-template-columns:1fr; gap:20px; padding:42px 0; }
+      .proj-tl-v { padding:90px 56px; }
+      .ptv-grid { grid-template-columns:1fr; gap:50px; }
+      .ptv-rail { position:relative; top:auto; }
+      .ptv-rail-track { display:none; }
+      .ptv-rail-yr { padding-left:0; }
+      .pgv-hd { padding:0 56px 50px; flex-direction:column; align-items:flex-start; gap:24px; }
+      .pgv-img { padding:0 56px; }
+      .pgv-cap { padding:0 56px; grid-template-columns:1fr; gap:14px; }
+      .back-nav-a { padding:60px 56px 80px; }
+    }
+    @media (max-width:767px){
+      /* 모바일 */
+      .biz-hero-content { padding:100px 24px 50px; }
+      .biz-hero-title { font-size:48px; letter-spacing:0.5px; }
+      .biz-hero-meta { padding:0 24px 60px; padding-top:40px; }
+      .bhm-row-val { font-size:22px; }
+      .biz-section-intro { padding:70px 24px 50px; }
+      .bsi-title { font-size:48px; }
+      .biz-row-img { aspect-ratio:4/3; }
+      .biz-row-body { padding:48px 24px; }
+      .br-en { font-size:42px; }
+      .br-kr { font-size:16px; margin-bottom:28px; }
+      .proj-feature { padding:70px 24px 60px; }
+      .pf-tag-row { flex-wrap:wrap; }
+      .pf-title { font-size:42px; }
+      .pf-stats { gap:28px; }
+      .pf-stat-v { font-size:30px; }
+      .pf-cta-row { flex-direction:column; align-items:stretch; gap:12px; }
+      .btn-light, .btn-ghost-w { padding:16px 22px; justify-content:center; }
+      .key-nums { padding:70px 24px; }
+      .kn-intro h2 { font-size:46px; }
+      .kn-row-num { font-size:64px; }
+      .proj-hero-side { padding:50px 24px; }
+      .proj-hero-title { font-size:38px; }
+      .proj-info { padding:70px 24px; }
+      .pi-title { font-size:46px; }
+      .pi-row-val { font-size:24px; }
+      .proj-special { padding:70px 24px; }
+      .ps-hd h2 { font-size:46px; }
+      .ps-row-num { font-size:48px; }
+      .proj-tl-v { padding:70px 24px; }
+      .ptv-hd h2 { font-size:46px; }
+      .ptv-step { padding:42px 0; }
+      .ptv-step-title { font-size:30px; }
+      .ptv-step-kr { font-size:16px; }
+      .pgv-hd { padding:0 24px 40px; }
+      .pgv-hd h2 { font-size:46px; }
+      .pgv-frame { padding:50px 0; }
+      .pgv-img { padding:0 24px; aspect-ratio:4/3; }
+      .pgv-cap { padding:0 24px; }
+      .back-nav-a { padding:50px 24px 70px; flex-direction:column; align-items:flex-start; gap:24px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ─── GNB ─── -->
+<div class="gnb-wrap" id="gnb-wrap">
+  <div class="gnb" id="gnb">
+    <!-- Logo: GS건설 G마크 + GS 건설 텍스트 -->
+    <div class="gnb-logo" data-go="gsenc-renewal-v12-A.html">
+      <!-- GS건설 로고 마크: 3겹 물결 (오렌지·블루·그린) -->
+      <svg class="gnb-logo-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 상단 물결: 노랑→오렌지 -->
+          <linearGradient id="grad-top" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F5C200"/>
+            <stop offset="100%" stop-color="#F05A00"/>
+          </linearGradient>
+          <!-- 중간 물결: 하늘→파랑 -->
+          <linearGradient id="grad-mid" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00B4E0"/>
+            <stop offset="100%" stop-color="#0062C8"/>
+          </linearGradient>
+          <!-- 하단 물결: 연두→초록 -->
+          <linearGradient id="grad-bot" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#90D000"/>
+            <stop offset="100%" stop-color="#009040"/>
+          </linearGradient>
+          <!-- 클리핑용 원형 마스크 -->
+          <clipPath id="circle-clip">
+            <circle cx="60" cy="60" r="56"/>
+          </clipPath>
+        </defs>
+
+        <!-- 원형 배경 (투명) -->
+        <circle cx="60" cy="60" r="56" fill="transparent"/>
+
+        <!-- 상단 물결 띠 (S자 상단부) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 44
+             C 20 30, 50 18, 72 34
+             C 90 48, 108 38, 112 32
+             L 112 50
+             C 108 56, 90 66, 72 52
+             C 50 36, 20 48, 8 62
+             Z"
+          fill="url(#grad-top)"/>
+
+        <!-- 중간 물결 띠 (S자 역방향) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 62
+             C 20 48, 50 36, 72 52
+             C 90 66, 108 56, 112 50
+             L 112 70
+             C 108 76, 90 86, 72 72
+             C 50 56, 20 68, 8 82
+             Z"
+          fill="url(#grad-mid)"/>
+
+        <!-- 하단 물결 띠 -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 82
+             C 20 68, 50 56, 72 72
+             C 90 86, 108 76, 112 70
+             L 112 88
+             C 104 108, 84 118, 60 118
+             C 36 118, 16 108, 8 88
+             Z"
+          fill="url(#grad-bot)"/>
+
+        <!-- 상단 원호 마감 (오렌지) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 44
+             C 16 24, 36 6, 60 6
+             C 84 6, 104 24, 112 44
+             L 112 32
+             C 104 10, 84 4, 60 4
+             C 36 4, 16 10, 8 32
+             Z"
+          fill="url(#grad-top)"/>
+      </svg>
+      <span class="gnb-logo-text">GS 건설</span>
+    </div>
+
+    <!-- Navigation -->
+    <ul class="gnb-nav">
+      <li>
+        <a href="/Management/System/System.aspx">지속가능의 GS</a>
+        <div class="gnb-drop">
+          <a href="/Management/System/System.aspx">지속가능경영</a>
+          <a href="/Management/CP/CP.aspx">공정거래자율준수</a>
+          <a href="/Management/Quality/Quality.aspx">품질경영</a>
+          <a href="/Management/Safety/Safety.aspx">안전보건경영</a>
+          <a href="/Management/Env/Env.aspx">환경경영</a>
+          <a href="/Management/Ethics/Ethics.aspx">윤리경영</a>
+          <a href="/Management/Epigyny/Epigyny.aspx">동반성장</a>
+          <a href="/Management/Contribute/Contribute.aspx">사회공헌</a>
+          <a href="/Management/humanrights/humanrights.aspx">인권경영</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=1" class="active" id="nav-biz"
+           data-go="gsenc-renewal-v12-A.html">사업영역</a>
+        <div class="gnb-drop">
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=1">플랜트 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=3">건축·주택 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=4">인프라 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=5">레저 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=6">프리패브 사업</a>
+          <a href="/Business/Result.aspx">프로젝트 검색</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Innovation/Tech_Inno.aspx">기술개발</a>
+        <div class="gnb-drop">
+          <a href="/Innovation/Tech_Inno.aspx">기술전략</a>
+          <a href="/Innovation/Tech_Hold.aspx">보유기술</a>
+          <a href="/Innovation/Laboratory.aspx">연구시설</a>
+        </div>
+      </li>
+      <li>
+        <a href="/IR/Mng/Mng.aspx">투자정보</a>
+        <div class="gnb-drop">
+          <a href="/IR/Mng/Mng.aspx">경영정보</a>
+          <a href="/IR/Announce/Announce_01.aspx">공시정보</a>
+          <a href="/IR/Stock/Stock.aspx?GB=1">주가정보</a>
+          <a href="/IR/Financial/Financial_01.aspx">재무정보</a>
+          <a href="/IR/Data/EarningRelease.aspx">IR Activity</a>
+        </div>
+      </li>
+      <li>
+        <a href="https://gsenc.recruiter.co.kr/career/home" target="_blank">인재채용</a>
+        <div class="gnb-drop">
+          <a href="https://gsenc.recruiter.co.kr/career/rule" target="_blank">인사제도</a>
+          <a href="https://gsenc.recruiter.co.kr/career/welfare" target="_blank">복리후생</a>
+          <a href="https://gsenc.recruiter.co.kr/career/job" target="_blank">직무소개</a>
+          <a href="https://gsenc.recruiter.co.kr/career/process" target="_blank">채용프로세스</a>
+          <a href="https://gsenc.recruiter.co.kr/career/apply" target="_blank">채용공고</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Pr/PrNews.aspx">홍보센터</a>
+        <div class="gnb-drop">
+          <a href="/Pr/PrNews.aspx">News</a>
+          <a href="/Pr/prData/GsCF.aspx?BbsId=PR_CF">GS건설 영상</a>
+          <a href="/Pr/PrPhoto.aspx?BbsId=GSPIC">GS건설 사진</a>
+          <a href="/Pr/StoryDefault.aspx?BbsId=STORY">Story</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Company/Vision.aspx">회사소개</a>
+        <div class="gnb-drop">
+          <a href="/Company/Vision.aspx">비전과 핵심가치</a>
+          <a href="/Company/History.aspx">연혁</a>
+          <a href="/Company/RewardResults.aspx">수상실적</a>
+          <a href="/Company/GlobalCo.aspx">해외지사/법인현황</a>
+          <a href="/Company/Map.aspx">오시는 길</a>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Icons: 헤드폰(고객센터) · QR(방문예약) · 햄버거(전체메뉴) -->
+    <div class="gnb-icons">
+      <button class="gnb-icon" aria-label="고객센터">
+        <!-- 헤드폰 아이콘 -->
+        <svg viewBox="0 0 24 24">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>
+          <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+        </svg>
+      </button>
+      <button class="gnb-icon" aria-label="방문예약">
+        <!-- QR/캘린더 아이콘 -->
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </button>
+      <button class="gnb-icon" aria-label="전체메뉴">
+        <!-- 햄버거 -->
+        <svg viewBox="0 0 24 24">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     A안 — PAGE 1 사업영역 (Editorial Long-Form)
+══════════════════════════════════════ -->
+<div class="page active" id="page-business">
+
+  <!-- HERO — split 60/40 -->
+  <section class="biz-hero">
+    <div class="biz-hero-bg"></div>
+    <div class="biz-hero-content">
+      <span class="eyebrow">GS E&amp;C — Business Area</span>
+      <h1 class="biz-hero-title">OUR<br>BUSINESS<br>AREA</h1>
+      <p class="biz-hero-desc">GS건설은 건축·주택, 인프라, 플랜트,<br>레저, 프리패브 등 5대 사업 부문을 통해<br>단순 시공을 넘어 토털 솔루션을 제공합니다.</p>
+      <div class="scroll-hint">
+        <div class="scroll-hint-line"></div>
+        <span>Scroll to Explore</span>
+      </div>
+    </div>
+    <aside class="biz-hero-meta">
+      <span class="bhm-eyebrow">Business at a glance</span>
+      <div class="bhm-row">
+        <span class="bhm-row-lbl">Sectors</span>
+        <span class="bhm-row-val">05<small>핵심 사업영역</small></span>
+      </div>
+      <div class="bhm-row">
+        <span class="bhm-row-lbl">Annual Order</span>
+        <span class="bhm-row-val">19.9<small>조 원 / 2024</small></span>
+      </div>
+      <div class="bhm-row">
+        <span class="bhm-row-lbl">Global Reach</span>
+        <span class="bhm-row-val">60+<small>진출 국가</small></span>
+      </div>
+      <div class="bhm-row">
+        <span class="bhm-row-lbl">Heritage</span>
+        <span class="bhm-row-val">50+<small>년 시공 경험</small></span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- OUR BUSINESS — 5 vertical full-width sequence -->
+  <section class="biz-section">
+    <div class="biz-section-intro">
+      <div>
+        <span class="bsi-eyebrow">GS E&amp;C 5 Sectors</span>
+        <h2 class="bsi-title">OUR<br>BUSINESS</h2>
+      </div>
+      <p class="bsi-desc">GS건설은 모든 사업영역에서 단순 시공을 넘어 사업발굴, 개발, 투자, 운영까지 책임지는 토털 솔루션 컴퍼니 입니다.</p>
+    </div>
+
+    <div class="biz-seq">
+
+      <!-- 01 Plant -->
+      <div class="biz-row" onclick="location.href='/Business/Default.aspx?Lang=ko&BusinessResultStep3=1'">
+        <div class="biz-row-img">
+          <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1400&q=80" alt="Plant">
+          <div class="biz-row-img-tag">Petrochemical · Refinery</div>
+        </div>
+        <div class="biz-row-body">
+          <span class="br-num">No. 01 / 05</span>
+          <h3 class="br-en">Plant</h3>
+          <p class="br-kr">플랜트 사업</p>
+          <p class="br-desc">정유·가스·석유화학·산업설비 등 글로벌 EPC 수행 역량을 바탕으로, 동남아·중동·중남미 시장에서 GS건설만의 기술력을 입증해 왔습니다. 일 처리 150,000 BPSD 규모 정유 플랜트부터 LNG 터미널까지 다양한 포트폴리오를 보유하고 있습니다.</p>
+          <a class="br-cta">VIEW SECTOR <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <!-- 02 Architecture -->
+      <div class="biz-row" onclick="location.href='/Business/Default.aspx?Lang=ko&BusinessResultStep3=3'">
+        <div class="biz-row-img">
+          <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400&q=80" alt="Architecture">
+          <div class="biz-row-img-tag">Residential · Commercial</div>
+        </div>
+        <div class="biz-row-body">
+          <span class="br-num">No. 02 / 05</span>
+          <h3 class="br-en">Architecture</h3>
+          <p class="br-kr">건축·주택 사업</p>
+          <p class="br-desc">대한민국 대표 프리미엄 주거 브랜드 자이(Xi)를 비롯해 오피스·복합시설·문화시설 등 다양한 건축 영역에서 차별화된 디자인과 기술을 구현합니다. 고객이 체감하는 가치를 최우선으로 합니다.</p>
+          <a class="br-cta">VIEW SECTOR <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <!-- 03 Infra -->
+      <div class="biz-row" data-go="gsenc-renewal-v12-A-project.html">
+        <div class="biz-row-img">
+          <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1400&q=80" alt="Infra">
+          <div class="biz-row-img-tag">Bridge · Tunnel · Railway</div>
+        </div>
+        <div class="biz-row-body">
+          <span class="br-num">No. 03 / 05</span>
+          <h3 class="br-en">Infra</h3>
+          <p class="br-kr">인프라 사업</p>
+          <p class="br-desc">교량, 터널, 철도, 고속도로, 항만 등 사회간접자본 시설을 통해 도시와 국가의 흐름을 만듭니다. 까다로운 지반과 환경 조건에서도 안전하고 견고한 인프라를 구축해온 50년의 노하우가 축적되어 있습니다.</p>
+          <a class="br-cta">VIEW SECTOR <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <!-- 04 Leisure -->
+      <div class="biz-row" onclick="location.href='/Business/Default.aspx?Lang=ko&BusinessResultStep3=5'">
+        <div class="biz-row-img">
+          <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1400&q=80" alt="Leisure">
+          <div class="biz-row-img-tag">Resort · Hospitality</div>
+        </div>
+        <div class="biz-row-body">
+          <span class="br-num">No. 04 / 05</span>
+          <h3 class="br-en">Leisure</h3>
+          <p class="br-kr">레저 사업</p>
+          <p class="br-desc">엘리시안 강촌·엘리시안 제주 등 자연과 어우러진 프리미엄 리조트와 라이프스타일 서비스를 통해 일상에서 벗어난 특별한 휴식 경험을 제공합니다. 단순 운영을 넘어 통합 솔루션을 추구합니다.</p>
+          <a class="br-cta">VIEW SECTOR <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <!-- 05 Prefab -->
+      <div class="biz-row" onclick="location.href='/Business/Default.aspx?Lang=ko&BusinessResultStep3=6'">
+        <div class="biz-row-img">
+          <img src="https://images.unsplash.com/photo-1590274853856-f22d5ee3d228?w=1400&q=80" alt="Prefab">
+          <div class="biz-row-img-tag">Modular · Off-site Construction</div>
+        </div>
+        <div class="biz-row-body">
+          <span class="br-num">No. 05 / 05</span>
+          <h3 class="br-en">Prefab</h3>
+          <p class="br-kr">프리패브 사업</p>
+          <p class="br-desc">공장에서 미리 제작한 모듈을 현장에서 조립하는 차세대 건설 방식으로, 공기 단축·품질 향상·환경 부담 절감을 동시에 실현합니다. 자이가이스트(Xi Gheist)를 통해 단독주택·다세대 시장을 개척하고 있습니다.</p>
+          <a class="br-cta">VIEW SECTOR <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURED PROJECT — Full-bleed -->
+  <section class="proj-feature">
+    <div class="pf-bg"></div>
+    <div class="pf-tag-row">
+      <span class="pf-tag white">PLANT</span>
+      <span class="pf-tag">정유/가스</span>
+      <span class="pf-tag">THAILAND</span>
+      <span class="pf-year">1996 — 2000</span>
+    </div>
+    <h3 class="pf-title">TPI 150,000BPSD<br>Refinery (REFY-I)</h3>
+    <div class="pf-bottom">
+      <p class="pf-desc">태국 라용(Rayong) 지역에 건설된 일 15만 배럴 규모의 정유 플랜트 EPC 프로젝트. GS건설이 설계·조달·시공을 일괄 수행하며 동남아시아 플랜트 시장에서의 경쟁력을 입증한 대표 사례입니다.</p>
+      <div class="pf-stats">
+        <div class="pf-stat">
+          <span class="pf-stat-v">150,000</span>
+          <span class="pf-stat-l">BPSD 처리 용량</span>
+        </div>
+        <div class="pf-stat">
+          <span class="pf-stat-v">EPC</span>
+          <span class="pf-stat-l">설계·조달·시공</span>
+        </div>
+        <div class="pf-stat">
+          <span class="pf-stat-v">4년</span>
+          <span class="pf-stat-l">공사 기간</span>
+        </div>
+      </div>
+    </div>
+    <div class="pf-cta-row">
+      <a class="btn-light" data-go="gsenc-renewal-v12-A-project.html">프로젝트 상세 보기 <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <a class="btn-ghost-w" href="/Business/Result.aspx">프로젝트 검색 <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </section>
+
+  <!-- KEY NUMBERS — 4 large rows -->
+  <div class="key-nums">
+    <div class="kn-intro">
+      <span>Key Figures</span>
+      <h2>BY THE<br>NUMBERS</h2>
+    </div>
+    <div class="kn-row">
+      <span class="kn-row-lbl">Annual Order / 2024</span>
+      <span class="kn-row-num">19.9조</span>
+      <p class="kn-row-desc">2024년 신규 수주 실적. GS건설 창사 이래 최대 기록으로, 글로벌 시장에서의 입지를 확고히 하였습니다.</p>
+    </div>
+    <div class="kn-row">
+      <span class="kn-row-lbl">Global Network</span>
+      <span class="kn-row-num">60+</span>
+      <p class="kn-row-desc">전 세계 60여 개 국가에 진출하여 다양한 환경과 조건에서 프로젝트를 수행하며 글로벌 역량을 축적하고 있습니다.</p>
+    </div>
+    <div class="kn-row">
+      <span class="kn-row-lbl">ESG Rating</span>
+      <span class="kn-row-num">A등급</span>
+      <p class="kn-row-desc">2024년 ESG 종합평가 A등급 획득. 지속가능경영을 기업 가치의 중심에 두고 환경·사회·지배구조 전반을 개선해 왔습니다.</p>
+    </div>
+    <div class="kn-row" style="border-bottom:none;">
+      <span class="kn-row-lbl">Heritage</span>
+      <span class="kn-row-num">50+</span>
+      <p class="kn-row-desc">반세기 이상 축적된 건설 노하우. 모든 사업영역에서 신뢰와 전문성을 바탕으로 미래 가치를 만들어 갑니다.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <!-- FOOTER -->
+  <div id="footer">
+    <footer class="footer">
+      <!-- 메뉴 행 -->
+      <div class="footer-menu-row">
+        <div class="foot-menu-grid">
+          <!-- 컬럼 1 -->
+          <div class="foot-menu-col">
+            <a href="/Customer/CustomerSinmungo.aspx">사이버신문고</a>
+            <a href="/Service/Policy.aspx" class="privacy">개인정보처리방침</a>
+            <a href="/Service/EmailReject.aspx">이메일주소무단수집거부</a>
+            <a href="/Customer/CustomerQuestion.aspx">고객센터</a>
+          </div>
+          <!-- 컬럼 2 -->
+          <div class="foot-menu-col">
+            <a href="/Service/Sitemap.aspx">사이트맵</a>
+            <a href="https://gsenc.nlobby.com" target="_blank">본사(그랑서울) 방문 예약</a>
+          </div>
+        </div>
+        <!-- Family Site -->
+        <div class="foot-site-area">
+          <button class="btn-family" id="familyBtn" onclick="toggleFamily(event)">
+            Family Site <span class="chevron">∧</span>
+          </button>
+          <div class="familyList" id="familyList">
+            <ul>
+              <li>
+                <div class="link_tit">Brand</div>
+                <div class="links"><a href="http://www.xi.co.kr/" target="_blank">Xi Korea</a></div>
+              </li>
+              <li>
+                <div class="link_tit">자회사</div>
+                <div class="links">
+                  <a href="http://www.elysian.co.kr/" target="_blank">엘리시안</a>
+                  <a href="http://www.xisnd.com/" target="_blank">자이S&amp;D</a>
+                  <a href="http://www.xicna.com/" target="_blank">자이C&amp;A</a>
+                  <a href="http://www.xiestec.co.kr/" target="_blank">자이에스텍</a>
+                  <a href="https://www.heimlab.co.kr" target="_blank">하임랩</a>
+                  <a href="http://www.zeitonm.com/" target="_blank">Zeit O&amp;M</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">B2B</div>
+                <div class="links">
+                  <a href="http://www.gstpms.com/index.html" target="_blank">TPMS Portal</a>
+                  <a href="https://www.withgsenc.com" target="_blank">조달 Portal</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">관계사</div>
+                <div class="links">
+                  <a href="http://www.gs.co.kr/" target="_blank">(주)GS</a>
+                  <a href="http://www.gsretail.com/" target="_blank">GS 리테일</a>
+                  <a href="http://www.fcseoul.com/" target="_blank">GS 스포츠</a>
+                  <a href="http://www.gscaltex.com/" target="_blank">GS 칼텍스</a>
+                  <a href="http://www.gseps.com/" target="_blank">GS EPS</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">기타</div>
+                <div class="links">
+                  <a href="http://www.gsencstory.com/" target="_blank">GS건설 아름다운이야기</a>
+                  <a href="http://www.elysianlc.com/" target="_blank">용인엘리시안러닝센터</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 Copyright + 소셜 아이콘 -->
+      <div class="footer-bottom-row">
+        <p class="foot-copy">ⓒGS E&amp;C Corp.</p>
+        <div class="foot-social">
+          <!-- YouTube -->
+          <a href="https://www.youtube.com/@channelgsenc" target="_blank" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </a>
+          <!-- Instagram -->
+          <a href="https://www.instagram.com/gsenc_official" target="_blank" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+          </a>
+          <!-- Naver Blog (b) -->
+          <a href="https://blog.naver.com/gsenc_official" target="_blank" aria-label="Naver Blog">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</div><!-- /page-business -->
+
+
+<script>
+  window.__BIZ_URL  = 'gsenc-renewal-v12-A.html';
+  window.__PROJ_URL = 'gsenc-renewal-v12-A-project.html';
+<script>
+  /* ─── GNB Scroll & Brightness Detection ─── */
+  (function(){
+    const gnb = document.getElementById('gnb');
+
+    // 어두운 섹션 셀렉터 (히어로, 다크 배경 섹션)
+    const darkSections = ['.biz-hero','.proj-hero','.proj-feature','.proj-special','.proj-gal'];
+
+    function getActiveDarkSections(){
+      const page = document.querySelector('.page.active');
+      if(!page) return [];
+      return darkSections.map(s => page.querySelector(s)).filter(Boolean);
+    }
+
+    function isGnbOverDark(){
+      // GNB 하단 기준 위치
+      const gnbBottom = gnb.getBoundingClientRect().bottom;
+      const gnbMidY   = gnb.getBoundingClientRect().top + 32;
+      const sections  = getActiveDarkSections();
+      for(const sec of sections){
+        const r = sec.getBoundingClientRect();
+        if(r.top <= gnbMidY && r.bottom >= gnbMidY) return true;
+      }
+      return false;
+    }
+
+    function updateGnb(){
+      const scrollY = window.scrollY;
+      const overDark = isGnbOverDark();
+
+      // 스크롤 여부
+      gnb.classList.toggle('scrolled', scrollY > 30);
+
+      // 텍스트 색 결정
+      if(scrollY <= 30){
+        // 최상단: 히어로 위 → 항상 흰색
+        gnb.classList.add('light-text');
+        gnb.classList.remove('dark-text');
+      } else if(overDark){
+        gnb.classList.add('light-text');
+        gnb.classList.remove('dark-text');
+      } else {
+        gnb.classList.add('dark-text');
+        gnb.classList.remove('light-text');
+      }
+    }
+
+    window.addEventListener('scroll', updateGnb, {passive:true});
+    // MutationObserver로 페이지 전환 시에도 재계산
+    new MutationObserver(()=>{ setTimeout(updateGnb, 20); })
+      .observe(document.body, {attributes:true, subtree:true, attributeFilter:['class']});
+    updateGnb();
+  })();
+
+  /* ─── Page Switcher ─── */
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    document.querySelectorAll('.gnb-nav > li > a').forEach(a => a.classList.remove('active'));
+    if(id === 'business') document.getElementById('nav-biz').classList.add('active');
+    setTimeout(()=>{
+      const bg = document.querySelector('#page-' + id + ' .biz-hero-bg, #page-' + id + ' .proj-hero-bg');
+      if(bg){ bg.style.animation='none'; bg.offsetHeight; bg.style.animation='heroZoom 12s ease forwards'; }
+    }, 20);
+  }
+
+  /* ─── Interactive Timeline ─── */
+  (function(){
+    const section   = document.getElementById('tl-section');
+    const fill      = document.getElementById('tl-rail-fill');
+    const steps     = Array.from(document.querySelectorAll('.tl-step-item'));
+    const panel     = document.getElementById('tl-detail');
+    const dImg      = document.getElementById('tl-detail-img');
+    const dPhase    = document.getElementById('tl-detail-phase');
+    const dTitle    = document.getElementById('tl-detail-title');
+    const dBody     = document.getElementById('tl-detail-body');
+    const dYear     = document.getElementById('tl-detail-year');
+
+    let animated = false;
+    let selectedIdx = -1;
+
+    // 스크롤 진입 시 순차 활성화
+    const io = new IntersectionObserver(entries => {
+      if(entries[0].isIntersecting && !animated){
+        animated = true;
+        // 레일 채우기
+        setTimeout(() => { fill.style.width = '100%'; }, 100);
+        // 각 스텝 순차 활성화
+        steps.forEach((s, i) => {
+          setTimeout(() => {
+            s.classList.add('activated');
+          }, 200 + i * 380);
+        });
+      }
+    }, { threshold: 0.25 });
+    if(section) io.observe(section);
+
+    // 클릭 → 상세 패널 토글
+    steps.forEach((step, i) => {
+      step.addEventListener('click', () => {
+        const isSame = selectedIdx === i;
+
+        // 선택 해제
+        steps.forEach(s => s.classList.remove('selected'));
+        panel.classList.remove('open');
+
+        if(isSame){
+          selectedIdx = -1;
+          return;
+        }
+
+        // 선택
+        step.classList.add('selected');
+        selectedIdx = i;
+
+        // 패널 내용 채우기
+        dImg.src   = step.dataset.img;
+        dImg.alt   = step.dataset.nm;
+        dPhase.textContent  = step.dataset.phase;
+        dTitle.textContent  = step.dataset.nm;
+        dBody.textContent   = step.dataset.detail;
+        dYear.textContent   = step.dataset.yr;
+
+        // 패널 열기 (약간 딜레이)
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => { panel.classList.add('open'); });
+        });
+
+        // 패널로 부드럽게 스크롤
+        setTimeout(() => {
+          panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+        }, 100);
+      });
+    });
+  })();
+
+
+  function toggleFamily(e){
+    e.preventDefault();
+    const list = document.getElementById('familyList');
+    const btn  = document.getElementById('familyBtn');
+    list.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+  function toggleFamily2(e){
+    e.preventDefault();
+    const list = document.getElementById('familyList2');
+    const btn  = document.getElementById('familyBtn2');
+    if(!list) return;
+    list.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+  document.addEventListener('click', e=>{
+    ['','2'].forEach(suffix=>{
+      const btn  = document.getElementById('familyBtn' + suffix);
+      const list = document.getElementById('familyList' + suffix);
+      if(btn && list && !e.target.closest('#familyBtn'+suffix) && !e.target.closest('#familyList'+suffix)){
+        list.classList.remove('open');
+        btn.classList.remove('open');
+      }
+    });
+  });
+</script>
+
+
+  /* ─── Simple router: any element with [data-go] navigates on click ─── */
+  (function(){
+    function bind(){
+      document.querySelectorAll('[data-go]').forEach(function(el){
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          var url = el.getAttribute('data-go');
+          if(url) window.location.href = url;
+        });
+      });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', bind);
+    } else {
+      bind();
+    }
+    // showPage fallback (legacy onclick에서 호출되어도 동작하게)
+    window.showPage = function(id){
+      var url = (id === 'project') ? window.__PROJ_URL : window.__BIZ_URL;
+      if(url) window.location.href = url;
+    };
+  })();
+
+  /* ─── A안 · 세로 타임라인 스크롤 활성화 ─── */
+  (function(){
+    const section = document.getElementById('ptv-section');
+    if(!section) return;
+    const fill  = document.getElementById('ptv-rail-fill');
+    const yrEl  = document.getElementById('ptv-current-yr');
+    const steps = Array.from(document.querySelectorAll('.ptv-step'));
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          const idx = steps.indexOf(e.target);
+          steps.forEach(s => s.classList.remove('active'));
+          e.target.classList.add('active');
+          const pct = ((idx + 1) / steps.length) * 100;
+          if(fill) fill.style.height = pct + '%';
+          if(yrEl) yrEl.textContent = e.target.dataset.yr || '';
+        }
+      });
+    }, { threshold:0.5 });
+    steps.forEach(s => io.observe(s));
+  })();
+
+  /* ─── 데이터 바 진입 애니메이션 (공용) ─── */
+  (function(){
+    const targets = document.querySelectorAll('.biz-card-bar-fill,.pf-gauge-bar-fill,.pi-vis-bar-fill,.ptg-bar');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          const el = e.target;
+          const w = getComputedStyle(el).getPropertyValue('--w').trim();
+          if(w) el.style.width = w;
+          io.unobserve(el);
+        }
+      });
+    }, { threshold:0.3 });
+    targets.forEach(t => io.observe(t));
+  })();
+
+</script>
+
+</body>
+</html>

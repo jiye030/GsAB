@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>TPI Refinery &lt; GS건설 [B — Data Viz]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --black:     #111111;
+      --dark:      #1A1A1A;
+      --mid:       #666666;
+      --light:     #999999;
+      --lighter:   #BBBBBB;
+      --border:    #E0E0DE;
+      --off-white: #F6F6F4;
+      --white:     #FFFFFF;
+      --logo-green:#006B3C;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+    body {
+      font-family:'Noto Sans KR',sans-serif;
+      background:var(--off-white);
+      color:var(--black);
+      overflow-x:hidden;
+    }
+    .page { display:none; }
+    .page.active { display:block; }
+    [data-go] { cursor:pointer; }
+
+    /* ─── GNB ─── */
+    .gnb-wrap {
+      position:fixed; top:0; left:0; right:0;
+      z-index:1000;
+    }
+    .gnb {
+      height:64px;
+      display:flex; align-items:center;
+      padding:0 44px;
+      /* 기본: 완전 투명 */
+      background:transparent;
+      border-bottom:1px solid transparent;
+      transition:background 0.4s ease, border-color 0.4s ease;
+      position:relative;
+    }
+    /* 스크롤 후: 다크 반투명 고정 */
+    .gnb.scrolled {
+      background:rgba(18,24,28,0.88);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border-bottom-color:rgba(255,255,255,0.06);
+    }
+    /* 텍스트 다크 모드 (밝은 배경 위) */
+    .gnb.light-text .gnb-logo-text,
+    .gnb.light-text .gnb-nav > li > a { color:rgba(255,255,255,0.88); }
+    .gnb.dark-text .gnb-logo-text,
+    .gnb.dark-text .gnb-nav > li > a { color:rgba(0,0,0,0.82); }
+    .gnb.light-text .gnb-icon svg { stroke:rgba(255,255,255,0.82); }
+    .gnb.dark-text .gnb-icon svg { stroke:rgba(0,0,0,0.72); }
+    /* 호버 */
+    .gnb.light-text .gnb-nav > li > a:hover { color:white; }
+    .gnb.dark-text .gnb-nav > li > a:hover { color:black; }
+
+    /* Logo */
+    .gnb-logo {
+      display:flex; align-items:center; gap:10px;
+      cursor:pointer; flex-shrink:0; text-decoration:none;
+      transition:opacity 0.2s;
+    }
+    .gnb-logo:hover { opacity:0.82; }
+    .gnb-logo-mark { width:34px; height:34px; flex-shrink:0; }
+    .gnb-logo-text {
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:15px; font-weight:700;
+      color:white; letter-spacing:0.5px;
+      transition:color 0.3s;
+    }
+
+    /* Nav */
+    .gnb-nav {
+      display:flex; gap:0;
+      list-style:none; margin:0 auto;
+    }
+    .gnb-nav > li { position:relative; }
+    .gnb-nav > li > a {
+      display:block;
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:12.5px; font-weight:400;
+      color:rgba(255,255,255,0.88); text-decoration:none;
+      letter-spacing:0.2px; white-space:nowrap;
+      padding:0 16px; line-height:64px;
+      transition:color 0.2s;
+    }
+    .gnb-nav > li > a:hover,
+    .gnb-nav > li > a.active { color:white; font-weight:500; }
+
+    /* Dropdown */
+    .gnb-drop {
+      display:none;
+      position:absolute; top:64px; left:50%;
+      transform:translateX(-50%);
+      background:rgba(18,24,28,0.95);
+      backdrop-filter:blur(12px);
+      border-top:1px solid rgba(255,255,255,0.1);
+      box-shadow:0 16px 40px rgba(0,0,0,0.4);
+      min-width:152px; padding:10px 0; z-index:999;
+    }
+    .gnb-nav > li:hover > .gnb-drop { display:block; }
+    .gnb-drop a {
+      display:block;
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:12px; font-weight:300;
+      color:rgba(255,255,255,0.65); text-decoration:none;
+      padding:8px 20px; white-space:nowrap;
+      transition:color 0.15s, background 0.15s;
+    }
+    .gnb-drop a:hover { color:white; background:rgba(255,255,255,0.05); }
+
+    /* Icons */
+    .gnb-icons {
+      display:flex; gap:4px; align-items:center; flex-shrink:0;
+    }
+    .gnb-icon {
+      width:36px; height:36px;
+      display:flex; align-items:center; justify-content:center;
+      background:none; border:none; cursor:pointer;
+    }
+    .gnb-icon svg {
+      width:19px; height:19px;
+      stroke:rgba(255,255,255,0.82); fill:none; stroke-width:1.5;
+      transition:stroke 0.2s;
+    }
+    .gnb-icon:hover svg { stroke:white; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes heroZoom {
+      from { transform:scale(1.07); }
+      to   { transform:scale(1.0); }
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── SHARED ─── */
+    .display-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(68px,8.5vw,112px);
+      font-weight:700; line-height:0.9;
+      letter-spacing:2px; color:var(--black);
+    }
+    .eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:300;
+      letter-spacing:3.5px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45); display:block; margin-bottom:20px;
+    }
+    .scroll-hint {
+      display:flex; align-items:center; gap:14px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,0.35);
+    }
+    .scroll-hint-line { width:38px; height:1px; background:rgba(255,255,255,0.25); }
+
+
+    /* ─── FOOTER ─── */
+    .footer {
+      background:var(--off-white);
+      border-top:1px solid var(--border);
+      padding:52px 80px 40px;
+    }
+
+    /* 메뉴 + Family Site 행 */
+    .footer-menu-row {
+      display:flex; align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:48px;
+    }
+
+    /* 메뉴 2컬럼 그리드 */
+    .foot-menu-grid {
+      display:grid; grid-template-columns:220px 1fr;
+      gap:0 0; flex:1;
+    }
+    .foot-menu-col { display:flex; flex-direction:column; gap:18px; }
+    .foot-menu-col a {
+      font-size:13.5px; font-weight:400;
+      color:var(--black); text-decoration:none;
+      letter-spacing:0.2px; line-height:1;
+      transition:opacity 0.2s;
+    }
+    .foot-menu-col a:hover { opacity:0.55; }
+    /* 개인정보처리방침 강조 */
+    .foot-menu-col a.privacy { font-weight:700; }
+
+    /* Family Site */
+    .foot-site-area { flex-shrink:0; position:relative; }
+    .btn-family {
+      font-family:'Noto Sans KR',sans-serif;
+      font-size:13px; font-weight:400;
+      color:var(--black); text-decoration:none;
+      display:flex; align-items:center; gap:10px;
+      cursor:pointer; border:none; background:none; padding:0;
+      border-bottom:1px solid var(--black); padding-bottom:6px;
+      min-width:180px; justify-content:space-between;
+      transition:opacity 0.2s;
+    }
+    .btn-family:hover { opacity:0.6; }
+    .btn-family .chevron {
+      font-size:11px; transition:transform 0.25s;
+      line-height:1;
+    }
+    .btn-family.open .chevron { transform:rotate(180deg); }
+
+    .familyList {
+      display:none; position:absolute; right:0; top:calc(100% + 4px);
+      background:white; border:1px solid var(--border);
+      box-shadow:0 8px 24px rgba(0,0,0,0.1);
+      padding:20px 24px; min-width:360px; z-index:200;
+    }
+    .familyList.open { display:block; }
+    .familyList ul { list-style:none; display:flex; flex-direction:column; gap:12px; }
+    .familyList li { display:flex; align-items:baseline; gap:16px; }
+    .link_tit {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9px; font-weight:600; letter-spacing:2px;
+      text-transform:uppercase; color:var(--mid);
+      flex-shrink:0; width:46px;
+    }
+    .links { display:flex; flex-wrap:wrap; gap:4px 14px; }
+    .links a {
+      font-size:12px; font-weight:300;
+      color:var(--black); text-decoration:none;
+      transition:opacity 0.2s;
+    }
+    .links a:hover { opacity:0.5; }
+
+    /* 하단 Copyright + SNS 행 */
+    .footer-bottom-row {
+      display:flex; align-items:center;
+      justify-content:space-between;
+      padding-top:0;
+    }
+    .foot-copy {
+      font-size:12.5px; font-weight:300;
+      color:var(--mid); letter-spacing:0.3px;
+    }
+    .foot-social { display:flex; gap:8px; }
+    .foot-social a {
+      width:38px; height:38px; border-radius:50%;
+      background:var(--dark);
+      display:flex; align-items:center; justify-content:center;
+      transition:opacity 0.2s; text-decoration:none;
+    }
+    .foot-social a:hover { opacity:0.7; }
+    .foot-social svg { width:16px; height:16px; fill:white; }
+
+    /* ══════════════════════════════════════
+       B안 — DATA VISUALIZATION DASHBOARD
+       대시보드 / 차트 / 좌표 / Mono-numeric
+    ══════════════════════════════════════ */
+
+    /* mono numeric utility */
+    .mono { font-family:'Titillium Web',sans-serif; font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+
+    /* ───────── PAGE 1 / 사업영역 ───────── */
+
+    /* HERO — 좌측 H1 + 우측 ticker */
+    .biz-hero {
+      min-height:100dvh; position:relative; overflow:hidden;
+      display:grid; grid-template-columns:1.45fr 1fr;
+    }
+    .biz-hero-bg {
+      position:absolute; inset:0;
+      background:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=80') center/cover;
+      animation:heroZoom 14s ease forwards;
+    }
+    .biz-hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(102deg,rgba(0,0,0,0.86) 0%,rgba(0,0,0,0.6) 50%,rgba(0,0,0,0.35) 100%);
+    }
+    .biz-hero-content {
+      position:relative; z-index:1;
+      padding:0 80px 84px;
+      align-self:end;
+      animation:fadeUp 0.9s 0.3s ease both;
+    }
+    .biz-hero-coord {
+      display:flex; gap:32px; margin-bottom:34px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      color:rgba(255,255,255,0.42); letter-spacing:1.6px;
+      text-transform:uppercase;
+    }
+    .biz-hero-coord span strong { color:rgba(255,255,255,0.78); font-weight:600; margin-left:6px; }
+    .biz-hero-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(64px,7.4vw,108px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:white; margin-bottom:30px;
+    }
+    .biz-hero-desc {
+      font-size:13.5px; font-weight:300;
+      color:rgba(255,255,255,0.62); line-height:2;
+      max-width:440px;
+    }
+    .biz-hero-ticker {
+      position:relative; z-index:1;
+      align-self:end;
+      padding:0 80px 84px 48px;
+      border-left:1px solid rgba(255,255,255,0.14);
+      animation:fadeUp 0.9s 0.55s ease both;
+    }
+    .ticker-hd {
+      display:flex; align-items:center; gap:10px;
+      margin-bottom:32px;
+    }
+    .ticker-dot {
+      width:7px; height:7px; border-radius:50%;
+      background:#3DDC97; box-shadow:0 0 12px rgba(61,220,151,0.6);
+      animation:pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; }
+      50% { opacity:0.4; }
+    }
+    .ticker-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:rgba(255,255,255,0.62);
+    }
+    .ticker-row {
+      display:grid; grid-template-columns:1fr auto;
+      align-items:baseline; gap:18px;
+      padding:18px 0; border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .ticker-row-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45);
+    }
+    .ticker-row-val {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:22px; font-weight:600;
+      color:white; letter-spacing:0;
+    }
+    .ticker-row-val small {
+      font-size:11px; font-weight:300;
+      color:rgba(255,255,255,0.5); margin-left:4px;
+    }
+    .ticker-row .delta {
+      font-size:10px; font-weight:600;
+      letter-spacing:1px; padding:3px 7px;
+      margin-left:8px;
+    }
+    .delta.up { color:#3DDC97; background:rgba(61,220,151,0.1); }
+    .delta.dn { color:#FF5C5C; background:rgba(255,92,92,0.1); }
+    .ticker-spark {
+      grid-column:1/-1; height:24px; margin-top:8px;
+    }
+    .ticker-spark svg { width:100%; height:100%; overflow:visible; }
+    .ticker-spark path { fill:none; stroke:rgba(255,255,255,0.32); stroke-width:1.2; }
+
+    /* OUR BUSINESS — 5 데이터 카드 */
+    .biz-section {
+      background:var(--off-white); padding:140px 0 0;
+    }
+    .biz-section-intro {
+      padding:0 80px 80px;
+      display:flex; align-items:flex-end; justify-content:space-between;
+      border-bottom:1px solid var(--border);
+    }
+    .bsi-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); margin-bottom:14px; display:block;
+    }
+    .bsi-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(64px,8vw,112px);
+      font-weight:700; line-height:0.88; letter-spacing:1px;
+      color:var(--black);
+    }
+    .bsi-meta {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      color:var(--mid); letter-spacing:1.6px;
+      text-transform:uppercase; text-align:right;
+    }
+    .bsi-meta strong {
+      display:block; font-size:34px; font-weight:700;
+      color:var(--black); letter-spacing:0; margin-top:8px;
+    }
+
+    /* 데이터 카드 그리드 */
+    .biz-cards {
+      padding:80px;
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:0; border-top:1px solid var(--border);
+      border-left:1px solid var(--border);
+    }
+    .biz-card {
+      padding:36px 30px 32px;
+      border-right:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      background:white;
+      cursor:pointer; position:relative;
+      transition:background 0.3s;
+      display:flex; flex-direction:column;
+    }
+    .biz-card:hover { background:var(--off-white); }
+    .biz-card-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:600;
+      letter-spacing:1.8px; color:var(--mid);
+      margin-bottom:18px;
+    }
+    .biz-card-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:24px; font-weight:700;
+      color:var(--black); letter-spacing:0;
+      margin-bottom:4px;
+    }
+    .biz-card-kr {
+      font-size:12.5px; font-weight:500;
+      color:var(--mid); margin-bottom:26px;
+      letter-spacing:-0.2px;
+    }
+    .biz-card-bar-wrap { margin-bottom:20px; }
+    .biz-card-bar-lbl {
+      display:flex; justify-content:space-between;
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:400;
+      letter-spacing:1.4px; text-transform:uppercase;
+      color:var(--mid); margin-bottom:8px;
+    }
+    .biz-card-bar-lbl strong { color:var(--black); font-weight:600; }
+    .biz-card-bar {
+      height:4px; background:#E8E6E0; position:relative;
+      overflow:hidden;
+    }
+    .biz-card-bar-fill {
+      position:absolute; left:0; top:0; height:100%;
+      background:var(--black); width:0%;
+      transition:width 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .biz-card-stats {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:8px; margin-bottom:22px;
+    }
+    .bcs-cell {
+      padding:10px 0; border-top:1px solid var(--border);
+    }
+    .bcs-cell-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9px; font-weight:400;
+      letter-spacing:1.2px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:4px;
+    }
+    .bcs-cell-val {
+      font-family:'Titillium Web',sans-serif;
+      font-size:18px; font-weight:600;
+      color:var(--black); letter-spacing:0;
+    }
+    .biz-card-spark {
+      height:32px; margin-top:auto;
+      border-top:1px solid var(--border); padding-top:14px;
+    }
+    .biz-card-spark svg { width:100%; height:100%; overflow:visible; }
+    .biz-card-spark path { fill:none; stroke:var(--black); stroke-width:1.4; }
+    .biz-card-spark circle { fill:var(--black); }
+
+    /* Featured Project — 좌이미지 + 우 stats panel */
+    .proj-feature {
+      background:var(--dark); padding:120px 80px;
+      display:grid; grid-template-columns:1.1fr 1fr; gap:60px;
+      align-items:start;
+    }
+    .pf-image-card {
+      position:relative; overflow:hidden; aspect-ratio:4/3;
+      border:1px solid rgba(255,255,255,0.08);
+    }
+    .pf-image-card img {
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(20%);
+    }
+    .pf-image-meta {
+      position:absolute; left:24px; bottom:24px; right:24px;
+      display:flex; justify-content:space-between; align-items:flex-end;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400; letter-spacing:1.4px;
+      text-transform:uppercase; color:rgba(255,255,255,0.85);
+    }
+    .pf-image-meta .left { display:flex; flex-direction:column; gap:4px; }
+    .pf-image-meta strong { font-size:12px; font-weight:600; }
+    .pf-panel { color:white; }
+    .pf-panel-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:2.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.42); display:block; margin-bottom:18px;
+    }
+    .pf-panel-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(38px,4.2vw,58px);
+      font-weight:700; line-height:0.95; letter-spacing:0.5px;
+      color:white; margin-bottom:38px;
+    }
+    .pf-gauge-row {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:30px; margin-bottom:36px;
+      padding:24px 0; border-top:1px solid rgba(255,255,255,0.1);
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+    .pf-gauge {
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .pf-gauge-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45);
+    }
+    .pf-gauge-num {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:38px; font-weight:600; line-height:1;
+      color:white; letter-spacing:0;
+    }
+    .pf-gauge-num small { font-size:13px; font-weight:300; color:rgba(255,255,255,0.5); margin-left:4px; }
+    .pf-gauge-bar {
+      height:3px; background:rgba(255,255,255,0.1);
+      margin-top:8px; position:relative; overflow:hidden;
+    }
+    .pf-gauge-bar-fill {
+      position:absolute; left:0; top:0; height:100%;
+      background:white; width:0%;
+      transition:width 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .pf-progress {
+      margin-bottom:36px;
+    }
+    .pf-progress-hd {
+      display:flex; justify-content:space-between;
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.55); margin-bottom:14px;
+    }
+    .pf-progress-track {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:4px;
+    }
+    .pf-progress-step {
+      height:4px; background:white;
+    }
+    .pf-progress-step.empty { background:rgba(255,255,255,0.18); }
+    .pf-progress-labels {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:4px; margin-top:10px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:9px; font-weight:400;
+      letter-spacing:1px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45);
+    }
+    .pf-desc {
+      font-size:13.5px; font-weight:300;
+      color:rgba(255,255,255,0.65); line-height:2;
+      margin-bottom:36px;
+    }
+    .btn-light, .btn-ghost-w {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2px; text-transform:uppercase;
+      padding:16px 24px; display:inline-flex; align-items:center;
+      gap:14px; cursor:pointer; transition:all 0.3s;
+      text-decoration:none;
+    }
+    .btn-light { background:white; color:var(--black); border:1px solid white; }
+    .btn-light:hover { background:transparent; color:white; }
+    .btn-ghost-w {
+      background:transparent; color:white;
+      border:1px solid rgba(255,255,255,0.4);
+    }
+    .btn-ghost-w:hover { border-color:white; }
+    .btn-light svg, .btn-ghost-w svg {
+      width:14px; height:10px; stroke:currentColor; fill:none; stroke-width:1.6;
+    }
+    .pf-cta-row { display:flex; gap:12px; }
+
+    /* Key Numbers — 8 dashboard 매트릭스 */
+    .key-nums {
+      background:var(--off-white); padding:130px 80px;
+    }
+    .kn-intro {
+      padding-bottom:60px; margin-bottom:0;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .kn-intro-l span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .kn-intro-l h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:var(--black);
+    }
+    .kn-intro-r {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--mid); text-align:right;
+      display:flex; align-items:center; gap:10px;
+    }
+    .kn-intro-r .ticker-dot { background:var(--black); box-shadow:none; }
+    .kn-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:0; border-left:1px solid var(--border);
+    }
+    .kn-cell {
+      padding:38px 32px 36px;
+      border-right:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      background:white;
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .kn-cell-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--mid); margin-bottom:14px;
+    }
+    .kn-cell-val {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:46px; font-weight:700; line-height:1;
+      color:var(--black); letter-spacing:0;
+      display:flex; align-items:baseline; gap:6px;
+    }
+    .kn-cell-val small { font-size:14px; font-weight:400; color:var(--mid); }
+    .kn-cell-delta {
+      display:inline-block; margin-top:14px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:600;
+      letter-spacing:0.6px; padding:4px 8px;
+      width:fit-content;
+    }
+    .kn-cell-delta.up { color:#0a8c5a; background:rgba(10,140,90,0.08); }
+    .kn-cell-delta.dn { color:#c0392b; background:rgba(192,57,43,0.08); }
+    .kn-cell-delta.flat { color:var(--mid); background:rgba(0,0,0,0.04); }
+    .kn-cell-spark {
+      height:32px; margin-top:auto; padding-top:14px;
+      border-top:1px solid var(--border);
+    }
+    .kn-cell-spark svg { width:100%; height:100%; overflow:visible; }
+    .kn-cell-spark path { fill:none; stroke:var(--black); stroke-width:1.4; }
+    .kn-cell-spark .area { fill:rgba(0,0,0,0.06); stroke:none; }
+    .kn-cell-bar {
+      height:32px; margin-top:auto; padding-top:14px;
+      border-top:1px solid var(--border);
+    }
+    .kn-cell-bar svg { width:100%; height:18px; }
+    .kn-cell-bar rect { fill:var(--black); }
+
+    /* ───────── PAGE 2 / 프로젝트 상세 ───────── */
+
+    /* 시네마틱 히어로 + 좌표 오버레이 */
+    .proj-hero {
+      min-height:100dvh; position:relative; overflow:hidden;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:80px;
+    }
+    .proj-hero-bg {
+      position:absolute; inset:0;
+      background:url('https://images.pexels.com/photos/10407689/pexels-photo-10407689.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover;
+      animation:heroZoom 14s ease forwards;
+    }
+    .proj-hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(0deg,rgba(0,0,0,0.92) 0%,rgba(0,0,0,0.55) 50%,rgba(0,0,0,0.18) 100%);
+    }
+    .proj-bc {
+      position:relative; z-index:1;
+      display:flex; align-items:center; gap:10px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:300;
+      color:rgba(255,255,255,0.45); letter-spacing:0.6px;
+      margin-bottom:auto;
+      padding-top:36px;
+      animation:fadeUp 0.8s 0.2s ease both;
+    }
+    .proj-bc a { color:rgba(255,255,255,0.45); text-decoration:none; cursor:pointer; transition:color 0.2s; }
+    .proj-bc a:hover { color:white; }
+    .proj-bc .sep { color:rgba(255,255,255,0.22); }
+    .proj-hero-body {
+      position:relative; z-index:1;
+      animation:fadeUp 0.9s 0.4s ease both;
+    }
+    .proj-tags {
+      display:flex; gap:8px; margin-bottom:30px; flex-wrap:wrap;
+    }
+    .ptag {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400; letter-spacing:2px;
+      text-transform:uppercase; padding:8px 13px;
+      border:1px solid rgba(255,255,255,0.25);
+      color:rgba(255,255,255,0.78);
+    }
+    .ptag.bold {
+      background:white; color:var(--black);
+      border-color:white; font-weight:600;
+    }
+    .proj-hero-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(56px,7.4vw,108px);
+      font-weight:700; line-height:0.92; letter-spacing:1px;
+      color:white; margin-bottom:30px;
+    }
+    .proj-coord-bar {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      gap:0; border-top:1px solid rgba(255,255,255,0.18);
+      padding-top:28px;
+    }
+    .pcb-cell {
+      display:flex; flex-direction:column; gap:6px;
+      padding-right:24px;
+    }
+    .pcb-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.8px; text-transform:uppercase;
+      color:rgba(255,255,255,0.4);
+    }
+    .pcb-val {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:15px; font-weight:600;
+      color:white; letter-spacing:0.4px;
+    }
+
+    /* 프로젝트 정보 — 데이터 테이블 + 시각 인디케이터 */
+    .proj-info {
+      background:var(--off-white); padding:130px 80px 120px;
+    }
+    .proj-info-hd {
+      padding-bottom:60px; margin-bottom:0;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .pi-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .pi-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:var(--black);
+    }
+    .pi-meta {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      color:var(--mid); letter-spacing:1.6px;
+      text-transform:uppercase; text-align:right;
+    }
+    .pi-meta strong { display:block; font-size:14px; color:var(--black); margin-top:6px; }
+    .pi-table {
+      width:100%; border-collapse:collapse;
+    }
+    .pi-table tr { border-bottom:1px solid var(--border); }
+    .pi-table tr:last-child { border-bottom:1px solid var(--border); }
+    .pi-table td {
+      padding:30px 0 30px;
+      vertical-align:top;
+    }
+    .pi-table .col-num {
+      width:60px; padding-right:24px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:600;
+      letter-spacing:1.4px; color:var(--mid);
+    }
+    .pi-table .col-lbl {
+      width:200px;
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--black); padding-right:30px;
+      padding-top:4px;
+    }
+    .pi-table .col-val {
+      width:auto;
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:24px; font-weight:600; line-height:1.2;
+      color:var(--black); padding-right:40px;
+    }
+    .pi-table .col-val small {
+      display:block; font-family:'Noto Sans KR',sans-serif;
+      font-size:12px; font-weight:300;
+      color:var(--mid); margin-top:6px;
+    }
+    .pi-table .col-vis { width:240px; padding-top:8px; }
+    .pi-vis-bar {
+      height:6px; background:#E8E6E0; position:relative;
+      overflow:hidden; margin-bottom:8px;
+    }
+    .pi-vis-bar-fill {
+      position:absolute; left:0; top:0; height:100%;
+      background:var(--black);
+    }
+    .pi-vis-cap {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:400;
+      letter-spacing:1.2px; text-transform:uppercase;
+      color:var(--mid);
+    }
+    .pi-vis-dots {
+      display:flex; gap:4px; align-items:center;
+    }
+    .pi-vis-dots .dot { width:9px; height:9px; background:var(--black); }
+    .pi-vis-dots .dot.empty { background:var(--border); }
+    .pi-overview {
+      margin-top:80px; padding:60px;
+      background:white; border:1px solid var(--border);
+    }
+    .pi-overview-hd {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:24px; padding-bottom:18px;
+      border-bottom:1px solid var(--border);
+    }
+    .pi-overview-hd span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:600;
+      letter-spacing:1.8px; text-transform:uppercase;
+      color:var(--mid);
+    }
+    .pi-overview-hd em {
+      font-family:'Titillium Web',sans-serif;
+      font-style:normal; font-size:10px;
+      color:var(--mid); letter-spacing:1px;
+    }
+    .pi-overview p {
+      font-size:14px; font-weight:300;
+      color:var(--black); line-height:2;
+    }
+
+    /* Highlights — dark, large numerics + mini chart */
+    .proj-special {
+      background:var(--dark); padding:130px 80px;
+    }
+    .ps-hd {
+      padding-bottom:60px; margin-bottom:0;
+      border-bottom:1px solid rgba(255,255,255,0.1);
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .ps-hd-l span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,0.4); display:block; margin-bottom:14px;
+    }
+    .ps-hd-l h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:white;
+    }
+    .ps-hd-l h2 .alt { color:rgba(255,255,255,0.32); font-weight:300; }
+    .ps-hd-r {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45); text-align:right;
+    }
+    .ps-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:0;
+    }
+    .ps-cell {
+      padding:48px 36px 40px; border-right:1px solid rgba(255,255,255,0.08);
+      display:flex; flex-direction:column;
+    }
+    .ps-cell:last-child { border-right:none; }
+    .ps-cell-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:600;
+      letter-spacing:2px; text-transform:uppercase;
+      color:rgba(255,255,255,0.45); margin-bottom:24px;
+    }
+    .ps-cell-num {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:clamp(72px,8vw,124px);
+      font-weight:700; line-height:0.85; letter-spacing:0;
+      color:white; margin-bottom:8px;
+    }
+    .ps-cell-unit {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:rgba(255,255,255,0.5); margin-bottom:32px;
+    }
+    .ps-cell-chart {
+      height:48px; margin-bottom:24px;
+      border-top:1px solid rgba(255,255,255,0.1);
+      padding-top:16px;
+    }
+    .ps-cell-chart svg { width:100%; height:100%; overflow:visible; }
+    .ps-cell-chart rect { fill:rgba(255,255,255,0.62); }
+    .ps-cell-chart path { fill:none; stroke:rgba(255,255,255,0.62); stroke-width:1.4; }
+    .ps-cell-desc {
+      font-size:13px; font-weight:300;
+      color:rgba(255,255,255,0.6); line-height:1.95;
+      margin-top:auto;
+    }
+
+    /* 타임라인 — Gantt chart */
+    .proj-tl-g {
+      background:var(--off-white); padding:130px 80px 120px;
+    }
+    .ptg-hd {
+      padding-bottom:60px; margin-bottom:60px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .ptg-hd-l span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .ptg-hd-l h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:var(--black);
+    }
+    .ptg-hd-r {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--mid); text-align:right;
+    }
+    .ptg-hd-r strong { display:block; font-size:14px; color:var(--black); margin-top:6px; }
+    .ptg-chart {
+      background:white; border:1px solid var(--border); padding:36px 36px 30px;
+    }
+    .ptg-axis {
+      display:grid; grid-template-columns:200px 1fr;
+      align-items:center; padding-bottom:18px;
+      border-bottom:1px solid var(--border); margin-bottom:0;
+    }
+    .ptg-axis-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:600;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--mid);
+    }
+    .ptg-axis-yrs {
+      display:grid; grid-template-columns:repeat(5,1fr);
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:11px; font-weight:600;
+      color:var(--mid); letter-spacing:0.6px;
+    }
+    .ptg-axis-yrs span { padding-left:6px; border-left:1px solid var(--border); }
+    .ptg-axis-yrs span:first-child { border-left:none; padding-left:0; }
+    .ptg-row {
+      display:grid; grid-template-columns:200px 1fr;
+      align-items:center; padding:22px 0;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;
+      transition:background 0.25s;
+    }
+    .ptg-row:hover { background:var(--off-white); }
+    .ptg-row:last-of-type { border-bottom:none; }
+    .ptg-row-lbl {
+      display:flex; flex-direction:column; gap:3px;
+      padding-right:24px;
+    }
+    .ptg-row-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.4px; color:var(--mid);
+    }
+    .ptg-row-nm {
+      font-family:'Titillium Web',sans-serif;
+      font-size:14px; font-weight:600;
+      color:var(--black); letter-spacing:0;
+    }
+    .ptg-row-kr {
+      font-size:11.5px; font-weight:400;
+      color:var(--mid); letter-spacing:-0.2px;
+    }
+    .ptg-bar-track {
+      position:relative; height:34px;
+      background:repeating-linear-gradient(to right,
+        transparent 0,transparent calc(20% - 1px),
+        var(--border) calc(20% - 1px),var(--border) 20%);
+    }
+    .ptg-bar {
+      position:absolute; top:6px; height:22px;
+      background:var(--black); display:flex; align-items:center;
+      padding:0 10px; color:white;
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:0.4px;
+      transition:transform 0.3s;
+      width:0%;
+    }
+    .ptg-row:hover .ptg-bar { transform:scaleY(1.08); }
+
+    .ptg-detail {
+      margin-top:40px; padding:40px;
+      background:white; border:1px solid var(--border);
+      display:none; grid-template-columns:1.4fr 1fr; gap:40px;
+    }
+    .ptg-detail.open { display:grid; }
+    .ptg-detail-img { width:100%; aspect-ratio:16/9; overflow:hidden; }
+    .ptg-detail-img img { width:100%; height:100%; object-fit:cover; filter:grayscale(20%); }
+    .ptg-detail-txt {}
+    .ptg-detail-phase {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:600;
+      letter-spacing:1.8px; text-transform:uppercase;
+      color:var(--mid); margin-bottom:12px;
+    }
+    .ptg-detail-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:28px; font-weight:700;
+      color:var(--black); letter-spacing:0; margin-bottom:18px;
+    }
+    .ptg-detail-body {
+      font-size:13.5px; font-weight:300;
+      color:var(--black); line-height:1.95;
+      margin-bottom:20px;
+    }
+    .ptg-detail-yr {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:12px; font-weight:600;
+      color:var(--mid); letter-spacing:0.5px;
+    }
+
+    /* 갤러리 — 3×2 그리드 + EXIF 캡션 */
+    .proj-gal-x {
+      background:var(--off-white); padding:120px 80px;
+    }
+    .pgx-hd {
+      padding-bottom:60px; margin-bottom:60px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    .pgx-hd-l span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:var(--mid); display:block; margin-bottom:14px;
+    }
+    .pgx-hd-l h2 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(60px,7vw,96px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:var(--black);
+    }
+    .pgx-hd-r {
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:var(--mid); text-align:right;
+    }
+    .pgx-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:34px;
+    }
+    .pgx-it { display:flex; flex-direction:column; }
+    .pgx-it-img {
+      aspect-ratio:4/3; overflow:hidden; background:#222;
+      margin-bottom:18px;
+    }
+    .pgx-it-img img {
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(20%);
+      transition:filter 0.5s, transform 0.8s;
+    }
+    .pgx-it:hover .pgx-it-img img {
+      filter:grayscale(0%); transform:scale(1.04);
+    }
+    .pgx-it-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.4px; color:var(--mid);
+      margin-bottom:6px;
+    }
+    .pgx-it-title {
+      font-family:'Titillium Web',sans-serif;
+      font-size:14.5px; font-weight:600;
+      color:var(--black); letter-spacing:0;
+      margin-bottom:10px;
+    }
+    .pgx-it-exif {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:8px; padding-top:10px;
+      border-top:1px solid var(--border);
+    }
+    .pgx-it-exif div {
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .pgx-it-exif span {
+      font-family:'Titillium Web',sans-serif;
+      font-size:8.5px; font-weight:400;
+      letter-spacing:0.8px; text-transform:uppercase;
+      color:var(--mid);
+    }
+    .pgx-it-exif strong {
+      font-family:'Titillium Web',sans-serif;
+      font-variant-numeric:tabular-nums;
+      font-size:10.5px; font-weight:600;
+      color:var(--black); letter-spacing:0;
+    }
+
+    /* Back nav */
+    .back-nav-b {
+      background:var(--off-white); padding:60px 80px 100px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-top:1px solid var(--border);
+    }
+    .btn-back-b {
+      font-family:'Titillium Web',sans-serif;
+      font-size:13px; font-weight:600;
+      letter-spacing:1.2px; text-transform:uppercase;
+      color:var(--black); display:inline-flex; align-items:center;
+      gap:14px; background:none; border:none; cursor:pointer;
+      padding-bottom:6px; border-bottom:1px solid var(--black);
+      transition:gap 0.3s;
+    }
+    .btn-back-b:hover { gap:22px; }
+    .btn-back-b svg {
+      width:16px; height:12px; stroke:currentColor; fill:none; stroke-width:1.6;
+    }
+    .back-meta-b {
+      font-family:'Titillium Web',sans-serif;
+      font-size:12px; font-weight:300;
+      color:var(--mid); text-decoration:none;
+      letter-spacing:0.6px;
+    }
+    .back-meta-b:hover { color:var(--black); }
+
+    /* ───────── 반응형 ───────── */
+    @media (max-width:1199px){
+      .biz-hero { grid-template-columns:1fr; }
+      .biz-hero-content { padding:120px 56px 60px; }
+      .biz-hero-ticker { padding:0 56px 60px; border-left:none; border-top:1px solid rgba(255,255,255,0.14); padding-top:48px; }
+      .biz-section { padding:100px 0 0; }
+      .biz-section-intro { padding:0 56px 60px; flex-direction:column; align-items:flex-start; gap:40px; }
+      .bsi-meta { text-align:left; }
+      .biz-cards { padding:60px 56px; grid-template-columns:repeat(2,1fr); }
+      .proj-feature { padding:90px 56px; grid-template-columns:1fr; gap:50px; }
+      .key-nums { padding:90px 56px; }
+      .kn-intro { flex-direction:column; align-items:flex-start; gap:30px; }
+      .kn-intro-r { text-align:left; }
+      .kn-grid { grid-template-columns:repeat(2,1fr); }
+      .proj-hero { padding:80px 56px; }
+      .proj-coord-bar { grid-template-columns:repeat(2,1fr); gap:18px 0; }
+      .proj-info { padding:90px 56px; }
+      .proj-info-hd { flex-direction:column; align-items:flex-start; gap:30px; }
+      .pi-meta { text-align:left; }
+      .pi-table .col-vis { display:none; }
+      .pi-table .col-num { width:36px; padding-right:14px; }
+      .pi-table .col-lbl { width:160px; padding-right:24px; }
+      .pi-overview { padding:40px; }
+      .proj-special { padding:90px 56px; }
+      .ps-hd { flex-direction:column; align-items:flex-start; gap:30px; }
+      .ps-hd-r { text-align:left; }
+      .ps-grid { grid-template-columns:1fr; }
+      .ps-cell { border-right:none; border-bottom:1px solid rgba(255,255,255,0.08); }
+      .ps-cell:last-child { border-bottom:none; }
+      .proj-tl-g { padding:90px 56px; }
+      .ptg-hd { flex-direction:column; align-items:flex-start; gap:30px; }
+      .ptg-hd-r { text-align:left; }
+      .ptg-axis { grid-template-columns:140px 1fr; }
+      .ptg-row { grid-template-columns:140px 1fr; }
+      .ptg-detail { grid-template-columns:1fr; gap:30px; padding:30px; }
+      .proj-gal-x { padding:90px 56px; }
+      .pgx-hd { flex-direction:column; align-items:flex-start; gap:30px; }
+      .pgx-hd-r { text-align:left; }
+      .pgx-grid { grid-template-columns:repeat(2,1fr); gap:30px; }
+      .back-nav-b { padding:50px 56px 80px; }
+    }
+    @media (max-width:767px){
+      .biz-hero-content { padding:100px 24px 50px; }
+      .biz-hero-coord { flex-wrap:wrap; gap:14px; }
+      .biz-hero-title { font-size:46px; letter-spacing:0.5px; }
+      .biz-hero-ticker { padding:0 24px 50px; padding-top:40px; }
+      .biz-section { padding:70px 0 0; }
+      .biz-section-intro { padding:0 24px 50px; }
+      .bsi-title { font-size:48px; }
+      .biz-cards { padding:40px 24px; grid-template-columns:1fr; }
+      .proj-feature { padding:70px 24px; }
+      .pf-panel-title { font-size:36px; }
+      .pf-gauge-row { grid-template-columns:1fr; gap:24px; }
+      .pf-gauge-num { font-size:32px; }
+      .pf-cta-row { flex-direction:column; align-items:stretch; }
+      .btn-light, .btn-ghost-w { justify-content:center; }
+      .key-nums { padding:70px 24px; }
+      .kn-intro-l h2 { font-size:48px; }
+      .kn-grid { grid-template-columns:1fr; }
+      .kn-cell-val { font-size:38px; }
+      .proj-hero { padding:90px 24px 60px; }
+      .proj-hero-title { font-size:42px; }
+      .proj-coord-bar { grid-template-columns:1fr 1fr; }
+      .proj-info { padding:70px 24px; }
+      .pi-title { font-size:46px; }
+      .pi-table td { padding:22px 0; }
+      .pi-table { display:block; }
+      .pi-table tbody, .pi-table tr { display:block; }
+      .pi-table td { display:block; width:100% !important; padding:6px 0; }
+      .pi-table .col-num { padding:14px 0 0; }
+      .pi-table .col-lbl { padding:0 0 4px; }
+      .pi-table .col-val { font-size:22px; padding-bottom:14px; }
+      .pi-overview { padding:30px 24px; margin-top:50px; }
+      .proj-special { padding:70px 24px; }
+      .ps-hd-l h2 { font-size:46px; }
+      .ps-cell { padding:36px 0; }
+      .ps-cell-num { font-size:64px; }
+      .proj-tl-g { padding:70px 24px; }
+      .ptg-hd-l h2 { font-size:46px; }
+      .ptg-chart { padding:24px 18px; }
+      .ptg-axis { grid-template-columns:90px 1fr; }
+      .ptg-row { grid-template-columns:90px 1fr; padding:18px 0; }
+      .ptg-row-nm { font-size:12px; }
+      .ptg-axis-yrs { font-size:9px; }
+      .ptg-bar { font-size:8px; padding:0 6px; }
+      .proj-gal-x { padding:70px 24px; }
+      .pgx-hd-l h2 { font-size:46px; }
+      .pgx-grid { grid-template-columns:1fr; gap:36px; }
+      .back-nav-b { padding:50px 24px 80px; flex-direction:column; align-items:flex-start; gap:24px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ─── GNB ─── -->
+<div class="gnb-wrap" id="gnb-wrap">
+  <div class="gnb" id="gnb">
+    <!-- Logo: GS건설 G마크 + GS 건설 텍스트 -->
+    <div class="gnb-logo" data-go="gsenc-renewal-v12-B.html">
+      <!-- GS건설 로고 마크: 3겹 물결 (오렌지·블루·그린) -->
+      <svg class="gnb-logo-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 상단 물결: 노랑→오렌지 -->
+          <linearGradient id="grad-top" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F5C200"/>
+            <stop offset="100%" stop-color="#F05A00"/>
+          </linearGradient>
+          <!-- 중간 물결: 하늘→파랑 -->
+          <linearGradient id="grad-mid" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00B4E0"/>
+            <stop offset="100%" stop-color="#0062C8"/>
+          </linearGradient>
+          <!-- 하단 물결: 연두→초록 -->
+          <linearGradient id="grad-bot" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#90D000"/>
+            <stop offset="100%" stop-color="#009040"/>
+          </linearGradient>
+          <!-- 클리핑용 원형 마스크 -->
+          <clipPath id="circle-clip">
+            <circle cx="60" cy="60" r="56"/>
+          </clipPath>
+        </defs>
+
+        <!-- 원형 배경 (투명) -->
+        <circle cx="60" cy="60" r="56" fill="transparent"/>
+
+        <!-- 상단 물결 띠 (S자 상단부) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 44
+             C 20 30, 50 18, 72 34
+             C 90 48, 108 38, 112 32
+             L 112 50
+             C 108 56, 90 66, 72 52
+             C 50 36, 20 48, 8 62
+             Z"
+          fill="url(#grad-top)"/>
+
+        <!-- 중간 물결 띠 (S자 역방향) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 62
+             C 20 48, 50 36, 72 52
+             C 90 66, 108 56, 112 50
+             L 112 70
+             C 108 76, 90 86, 72 72
+             C 50 56, 20 68, 8 82
+             Z"
+          fill="url(#grad-mid)"/>
+
+        <!-- 하단 물결 띠 -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 82
+             C 20 68, 50 56, 72 72
+             C 90 86, 108 76, 112 70
+             L 112 88
+             C 104 108, 84 118, 60 118
+             C 36 118, 16 108, 8 88
+             Z"
+          fill="url(#grad-bot)"/>
+
+        <!-- 상단 원호 마감 (오렌지) -->
+        <path clip-path="url(#circle-clip)"
+          d="M 8 44
+             C 16 24, 36 6, 60 6
+             C 84 6, 104 24, 112 44
+             L 112 32
+             C 104 10, 84 4, 60 4
+             C 36 4, 16 10, 8 32
+             Z"
+          fill="url(#grad-top)"/>
+      </svg>
+      <span class="gnb-logo-text">GS 건설</span>
+    </div>
+
+    <!-- Navigation -->
+    <ul class="gnb-nav">
+      <li>
+        <a href="/Management/System/System.aspx">지속가능의 GS</a>
+        <div class="gnb-drop">
+          <a href="/Management/System/System.aspx">지속가능경영</a>
+          <a href="/Management/CP/CP.aspx">공정거래자율준수</a>
+          <a href="/Management/Quality/Quality.aspx">품질경영</a>
+          <a href="/Management/Safety/Safety.aspx">안전보건경영</a>
+          <a href="/Management/Env/Env.aspx">환경경영</a>
+          <a href="/Management/Ethics/Ethics.aspx">윤리경영</a>
+          <a href="/Management/Epigyny/Epigyny.aspx">동반성장</a>
+          <a href="/Management/Contribute/Contribute.aspx">사회공헌</a>
+          <a href="/Management/humanrights/humanrights.aspx">인권경영</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=1" class="active" id="nav-biz"
+           data-go="gsenc-renewal-v12-B.html">사업영역</a>
+        <div class="gnb-drop">
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=1">플랜트 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=3">건축·주택 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=4">인프라 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=5">레저 사업</a>
+          <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=6">프리패브 사업</a>
+          <a href="/Business/Result.aspx">프로젝트 검색</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Innovation/Tech_Inno.aspx">기술개발</a>
+        <div class="gnb-drop">
+          <a href="/Innovation/Tech_Inno.aspx">기술전략</a>
+          <a href="/Innovation/Tech_Hold.aspx">보유기술</a>
+          <a href="/Innovation/Laboratory.aspx">연구시설</a>
+        </div>
+      </li>
+      <li>
+        <a href="/IR/Mng/Mng.aspx">투자정보</a>
+        <div class="gnb-drop">
+          <a href="/IR/Mng/Mng.aspx">경영정보</a>
+          <a href="/IR/Announce/Announce_01.aspx">공시정보</a>
+          <a href="/IR/Stock/Stock.aspx?GB=1">주가정보</a>
+          <a href="/IR/Financial/Financial_01.aspx">재무정보</a>
+          <a href="/IR/Data/EarningRelease.aspx">IR Activity</a>
+        </div>
+      </li>
+      <li>
+        <a href="https://gsenc.recruiter.co.kr/career/home" target="_blank">인재채용</a>
+        <div class="gnb-drop">
+          <a href="https://gsenc.recruiter.co.kr/career/rule" target="_blank">인사제도</a>
+          <a href="https://gsenc.recruiter.co.kr/career/welfare" target="_blank">복리후생</a>
+          <a href="https://gsenc.recruiter.co.kr/career/job" target="_blank">직무소개</a>
+          <a href="https://gsenc.recruiter.co.kr/career/process" target="_blank">채용프로세스</a>
+          <a href="https://gsenc.recruiter.co.kr/career/apply" target="_blank">채용공고</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Pr/PrNews.aspx">홍보센터</a>
+        <div class="gnb-drop">
+          <a href="/Pr/PrNews.aspx">News</a>
+          <a href="/Pr/prData/GsCF.aspx?BbsId=PR_CF">GS건설 영상</a>
+          <a href="/Pr/PrPhoto.aspx?BbsId=GSPIC">GS건설 사진</a>
+          <a href="/Pr/StoryDefault.aspx?BbsId=STORY">Story</a>
+        </div>
+      </li>
+      <li>
+        <a href="/Company/Vision.aspx">회사소개</a>
+        <div class="gnb-drop">
+          <a href="/Company/Vision.aspx">비전과 핵심가치</a>
+          <a href="/Company/History.aspx">연혁</a>
+          <a href="/Company/RewardResults.aspx">수상실적</a>
+          <a href="/Company/GlobalCo.aspx">해외지사/법인현황</a>
+          <a href="/Company/Map.aspx">오시는 길</a>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Icons: 헤드폰(고객센터) · QR(방문예약) · 햄버거(전체메뉴) -->
+    <div class="gnb-icons">
+      <button class="gnb-icon" aria-label="고객센터">
+        <!-- 헤드폰 아이콘 -->
+        <svg viewBox="0 0 24 24">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>
+          <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+        </svg>
+      </button>
+      <button class="gnb-icon" aria-label="방문예약">
+        <!-- QR/캘린더 아이콘 -->
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </button>
+      <button class="gnb-icon" aria-label="전체메뉴">
+        <!-- 햄버거 -->
+        <svg viewBox="0 0 24 24">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     B안 — PAGE 2 프로젝트 상세 (Data Visualization)
+══════════════════════════════════════ -->
+<div class="page active" id="page-project">
+
+  <!-- ① 시네마틱 히어로 + 좌표 오버레이 -->
+  <section class="proj-hero">
+    <div class="proj-hero-bg"></div>
+    <div class="proj-bc">
+      <a data-go="gsenc-renewal-v12-B.html">사업영역</a>
+      <span class="sep">›</span>
+      <a href="/Business/Default.aspx?Lang=ko&BusinessResultStep3=1">플랜트 사업</a>
+      <span class="sep">›</span>
+      <span style="color:rgba(255,255,255,0.72);">TPI 150,000BPSD Refinery</span>
+    </div>
+    <div class="proj-hero-body">
+      <div class="proj-tags">
+        <span class="ptag bold">PLANT</span>
+        <span class="ptag">정유/가스</span>
+        <span class="ptag">THAILAND</span>
+        <span class="ptag">EPC</span>
+      </div>
+      <h1 class="proj-hero-title">TPI 150,000BPSD<br>Refinery (REFY-I)</h1>
+      <div class="proj-coord-bar">
+        <div class="pcb-cell">
+          <span class="pcb-lbl">Latitude</span>
+          <span class="pcb-val">12.6786°N</span>
+        </div>
+        <div class="pcb-cell">
+          <span class="pcb-lbl">Longitude</span>
+          <span class="pcb-val">101.2810°E</span>
+        </div>
+        <div class="pcb-cell">
+          <span class="pcb-lbl">Period</span>
+          <span class="pcb-val">1996.07 → 2000.08</span>
+        </div>
+        <div class="pcb-cell">
+          <span class="pcb-lbl">Capacity</span>
+          <span class="pcb-val">150,000 BPSD</span>
+        </div>
+        <div class="pcb-cell">
+          <span class="pcb-lbl">Delivery</span>
+          <span class="pcb-val">EPC Lump Sum</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 기본 정보 — 데이터 테이블 -->
+  <section class="proj-info">
+    <div class="proj-info-hd">
+      <div>
+        <span class="pi-eyebrow">Project Overview · Dataset</span>
+        <h2 class="pi-title">PROJECT<br>DETAILS</h2>
+      </div>
+      <p class="pi-meta">06 FIELDS · VERIFIED<strong>SOURCE · GS E&amp;C ARCHIVE</strong></p>
+    </div>
+
+    <table class="pi-table">
+      <tr>
+        <td class="col-num">01</td>
+        <td class="col-lbl">구분 / Category</td>
+        <td class="col-val">정유 / 가스<small>Crude Distillation · LPG Sweetening</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-bar"><div class="pi-vis-bar-fill" style="width:100%;"></div></div>
+          <span class="pi-vis-cap">Refinery — Primary</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">02</td>
+        <td class="col-lbl">국가·위치 / Location</td>
+        <td class="col-val">Rayong, Thailand<small>태국 동부 · 방콕 남동쪽 약 180km</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-bar"><div class="pi-vis-bar-fill" style="width:45%;"></div></div>
+          <span class="pi-vis-cap">12.6786°N · 101.2810°E</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">03</td>
+        <td class="col-lbl">발주처 / Client</td>
+        <td class="col-val">IRPC PCL<small>구 TPI (Thai Petrochemical Industry PCL)</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-dots">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div>
+          </div>
+          <span class="pi-vis-cap" style="margin-top:6px;display:block;">Public Co. · Listed</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">04</td>
+        <td class="col-lbl">공사 기간 / Period</td>
+        <td class="col-val">1996.07 → 2000.08<small>약 4년 1개월 / EPC Fast-track</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-bar"><div class="pi-vis-bar-fill" style="width:82%;"></div></div>
+          <span class="pi-vis-cap">49 months · 100% on schedule</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">05</td>
+        <td class="col-lbl">설비 용량 / Capacity</td>
+        <td class="col-val">150,000 BPSD<small>Barrels Per Stream Day · 단일 트레인</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-bar"><div class="pi-vis-bar-fill" style="width:100%;"></div></div>
+          <span class="pi-vis-cap">CDU 150K · LPG 5.5K</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="col-num">06</td>
+        <td class="col-lbl">수행 방식 / Delivery</td>
+        <td class="col-val">EPC Lump Sum<small>Engineering · Procurement · Construction</small></td>
+        <td class="col-vis">
+          <div class="pi-vis-dots">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot empty"></div><div class="dot empty"></div>
+          </div>
+          <span class="pi-vis-cap" style="margin-top:6px;display:block;">3 scopes · Integrated</span>
+        </td>
+      </tr>
+    </table>
+
+    <div class="pi-overview">
+      <div class="pi-overview-hd">
+        <span>Project Summary · 공사 개요</span>
+        <em>Source: GS E&amp;C Archive</em>
+      </div>
+      <p>태국 라용(Rayong) 지역에 위치한 IRPC(구 TPI: Thai Petrochemical Industry) 정유단지 내 일 처리용량 150,000 배럴(BPSD) 규모의 신규 정유 플랜트 건설 사업입니다. GS건설은 기본설계(FEED)를 포함한 상세설계(Engineering)부터 기자재 조달(Procurement), 시공(Construction)에 이르는 EPC 전 공정을 일괄 수행하였습니다. 원유 정제 시설(CDU), LPG 처리 설비(LPG Sweetening) 등 핵심 공정 유닛을 포함하여 태국 현지 에너지 자급률 향상 및 석유화학 산업 발전에 기여한 사업입니다.</p>
+    </div>
+  </section>
+
+  <!-- ③ Highlights — 다크 3컬럼 dashboard -->
+  <section class="proj-special">
+    <div class="ps-hd">
+      <div class="ps-hd-l">
+        <span>Technical Highlights</span>
+        <h2>BEYOND<br><span class="alt">ORDINARY</span></h2>
+      </div>
+      <div class="ps-hd-r">03 Key Metrics<br>Updated 2000.08</div>
+    </div>
+
+    <div class="ps-grid">
+      <div class="ps-cell">
+        <span class="ps-cell-lbl">Delivery Method</span>
+        <span class="ps-cell-num">EPC</span>
+        <span class="ps-cell-unit">Lump Sum · Integrated</span>
+        <div class="ps-cell-chart">
+          <svg viewBox="0 0 120 48" preserveAspectRatio="none">
+            <rect x="0" y="16" width="32" height="32"/>
+            <rect x="40" y="8" width="32" height="40"/>
+            <rect x="80" y="0" width="32" height="48"/>
+          </svg>
+        </div>
+        <p class="ps-cell-desc">설계·조달·시공 전 공정 일괄 수행. CDU, LPG Sweetening 등 핵심 공정 유닛을 단일 계약으로 통합 관리하여 공기 단축 및 품질 일관성을 확보하였습니다.</p>
+      </div>
+
+      <div class="ps-cell">
+        <span class="ps-cell-lbl">Capacity · BPSD</span>
+        <span class="ps-cell-num">150K</span>
+        <span class="ps-cell-unit">CDU + 5.5K LPG Sweetening</span>
+        <div class="ps-cell-chart">
+          <svg viewBox="0 0 120 48" preserveAspectRatio="none">
+            <path d="M0,42 L15,36 L30,34 L45,28 L60,22 L75,18 L90,12 L105,8 L120,4"/>
+          </svg>
+        </div>
+        <p class="ps-cell-desc">원유증류장치 150,000 BPSD 규모 단일 트레인 설계로 운전 효율을 극대화하고, LPG Sweetening 공정 5,500 BPSD를 연계 구축하여 통합 공정 최적화를 실현하였습니다.</p>
+      </div>
+
+      <div class="ps-cell">
+        <span class="ps-cell-lbl">Local Employment</span>
+        <span class="ps-cell-num">2,000+</span>
+        <span class="ps-cell-unit">Direct · Indirect Jobs</span>
+        <div class="ps-cell-chart">
+          <svg viewBox="0 0 120 48" preserveAspectRatio="none">
+            <rect x="0" y="30" width="14" height="18"/>
+            <rect x="18" y="24" width="14" height="24"/>
+            <rect x="36" y="16" width="14" height="32"/>
+            <rect x="54" y="10" width="14" height="38"/>
+            <rect x="72" y="6" width="14" height="42"/>
+            <rect x="90" y="0" width="14" height="48"/>
+            <rect x="108" y="4" width="12" height="44"/>
+          </svg>
+        </div>
+        <p class="ps-cell-desc">공사 기간 중 태국 현지 인력 2,000명 이상 직·간접 고용 창출. 현지 엔지니어링 인력 기술 이전과 협력사 육성을 통해 라용 지역 산업 인프라 발전에 기여하였습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 타임라인 — Gantt chart -->
+  <section class="proj-tl-g">
+    <div class="ptg-hd">
+      <div class="ptg-hd-l">
+        <span>Construction Timeline · Gantt</span>
+        <h2>PROJECT<br>TIMELINE</h2>
+      </div>
+      <div class="ptg-hd-r">05 Phases · 49 months<strong>1996.07 → 2000.08</strong></div>
+    </div>
+
+    <div class="ptg-chart">
+      <div class="ptg-axis">
+        <span class="ptg-axis-lbl">Year Axis →</span>
+        <div class="ptg-axis-yrs">
+          <span>1996</span>
+          <span>1997</span>
+          <span>1998</span>
+          <span>1999</span>
+          <span>2000</span>
+        </div>
+      </div>
+
+      <div class="ptg-row" data-index="0"
+           data-phase="Phase 01 — Contract &amp; Mobilization"
+           data-nm="Contract / Kick-off"
+           data-detail="IRPC와 EPC 일괄 수행 계약을 체결하고 현장 착공에 돌입했습니다. 기본설계(FEED) 착수와 함께 태국 라용 현지에 임시 시설을 구축하고 현장 동원을 개시하였습니다."
+           data-yr="1996.07 — 1996.12"
+           data-img="https://images.pexels.com/photos/9407367/pexels-photo-9407367.jpeg?auto=compress&cs=tinysrgb&w=900">
+        <div class="ptg-row-lbl">
+          <span class="ptg-row-num">PHASE 01</span>
+          <span class="ptg-row-nm">Contract / Kick-off</span>
+          <span class="ptg-row-kr">계약 / 착공</span>
+        </div>
+        <div class="ptg-bar-track">
+          <div class="ptg-bar" style="left:10%; width:10%;">1996.07</div>
+        </div>
+      </div>
+
+      <div class="ptg-row" data-index="1"
+           data-phase="Phase 02 — Engineering"
+           data-nm="Engineering"
+           data-detail="상세설계(Detail Engineering)를 완료하고 CDU, LPG Sweetening 등 주요 공정 유닛의 설계를 확정하였습니다. 전체 설비의 구매 사양서(MR)를 발행하여 조달 단계로의 원활한 이행을 준비하였습니다."
+           data-yr="1996 — 1997"
+           data-img="https://images.pexels.com/photos/3229014/pexels-photo-3229014.jpeg?auto=compress&cs=tinysrgb&w=900">
+        <div class="ptg-row-lbl">
+          <span class="ptg-row-num">PHASE 02</span>
+          <span class="ptg-row-nm">Engineering</span>
+          <span class="ptg-row-kr">설계</span>
+        </div>
+        <div class="ptg-bar-track">
+          <div class="ptg-bar" style="left:12%; width:26%;">1996 — 1997</div>
+        </div>
+      </div>
+
+      <div class="ptg-row" data-index="2"
+           data-phase="Phase 03 — Procurement &amp; Civil Works"
+           data-nm="Procurement / Foundations"
+           data-detail="주요 기자재 및 설비를 글로벌 벤더로부터 조달하고, 현장에서는 플랜트 기초 콘크리트 공사와 지하 배관·배선 매설 작업을 병행 추진하였습니다. EPC 일괄 수행의 핵심인 설계-조달-시공 동시 진행(Fast-track)이 이 단계에서 집중적으로 실현되었습니다."
+           data-yr="1997 — 1998"
+           data-img="https://images.pexels.com/photos/15970032/pexels-photo-15970032.jpeg?auto=compress&cs=tinysrgb&w=900">
+        <div class="ptg-row-lbl">
+          <span class="ptg-row-num">PHASE 03</span>
+          <span class="ptg-row-nm">Procurement / Foundations</span>
+          <span class="ptg-row-kr">조달 / 기초공사</span>
+        </div>
+        <div class="ptg-bar-track">
+          <div class="ptg-bar" style="left:25%; width:30%;">1997 — 1998</div>
+        </div>
+      </div>
+
+      <div class="ptg-row" data-index="3"
+           data-phase="Phase 04 — Structural &amp; Mechanical Installation"
+           data-nm="Structural / Installation"
+           data-detail="탑류(Tower), 열교환기(Heat Exchanger), 반응기(Reactor) 등 주요 플랜트 설비를 설치하고, 배관 구조물 및 전기·계장·제어(EIC) 시스템을 구축하였습니다. 현장 최대 인력이 투입된 공사의 절정 단계로, 정밀한 공정 관리를 통해 품질을 확보하였습니다."
+           data-yr="1998 — 1999"
+           data-img="https://images.pexels.com/photos/5884386/pexels-photo-5884386.jpeg?auto=compress&cs=tinysrgb&w=900">
+        <div class="ptg-row-lbl">
+          <span class="ptg-row-num">PHASE 04</span>
+          <span class="ptg-row-nm">Structural / Install</span>
+          <span class="ptg-row-kr">구조물 / 설치</span>
+        </div>
+        <div class="ptg-bar-track">
+          <div class="ptg-bar" style="left:42%; width:32%;">1998 — 1999</div>
+        </div>
+      </div>
+
+      <div class="ptg-row" data-index="4"
+           data-phase="Phase 05 — Commissioning &amp; Handover"
+           data-nm="Commissioning"
+           data-detail="시운전(Commissioning) 및 성능 검사(Performance Test)를 성공적으로 완료하고 IRPC에 플랜트를 인도하였습니다. 일 처리용량 150,000 BPSD 정유 플랜트가 정식 가동을 개시하며, GS건설의 동남아시아 플랜트 EPC 역량을 세계 시장에 입증한 사업으로 기록되었습니다."
+           data-yr="2000.08"
+           data-img="https://images.pexels.com/photos/10407689/pexels-photo-10407689.jpeg?auto=compress&cs=tinysrgb&w=900">
+        <div class="ptg-row-lbl">
+          <span class="ptg-row-num">PHASE 05</span>
+          <span class="ptg-row-nm">Commissioning</span>
+          <span class="ptg-row-kr">준공 / 인도</span>
+        </div>
+        <div class="ptg-bar-track">
+          <div class="ptg-bar" style="left:72%; width:14%;">2000.08</div>
+        </div>
+      </div>
+
+      <!-- 클릭 시 상세 패널 -->
+      <div class="ptg-detail" id="ptg-detail">
+        <div class="ptg-detail-img">
+          <img id="ptg-detail-img" src="" alt="">
+        </div>
+        <div class="ptg-detail-txt">
+          <p class="ptg-detail-phase" id="ptg-detail-phase"></p>
+          <h3 class="ptg-detail-title" id="ptg-detail-title"></h3>
+          <p class="ptg-detail-body" id="ptg-detail-body"></p>
+          <p class="ptg-detail-yr" id="ptg-detail-yr"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 갤러리 — 3×2 그리드 + EXIF 캡션 -->
+  <section class="proj-gal-x">
+    <div class="pgx-hd">
+      <div class="pgx-hd-l">
+        <span>Project Gallery</span>
+        <h2>VISUAL<br>RECORD</h2>
+      </div>
+      <div class="pgx-hd-r">05 Frames · Rayong, Thailand</div>
+    </div>
+
+    <div class="pgx-grid">
+      <div class="pgx-it">
+        <div class="pgx-it-img"><img src="https://images.pexels.com/photos/10407684/pexels-photo-10407684.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Plant Overview"></div>
+        <span class="pgx-it-num">FRAME 01 / 05</span>
+        <h4 class="pgx-it-title">Plant Overview · Night Aerial</h4>
+        <div class="pgx-it-exif">
+          <div><span>APERTURE</span><strong>f/8.0</strong></div>
+          <div><span>LENS</span><strong>24mm</strong></div>
+          <div><span>DATE</span><strong>2000.08</strong></div>
+        </div>
+      </div>
+      <div class="pgx-it">
+        <div class="pgx-it-img"><img src="https://images.pexels.com/photos/5884386/pexels-photo-5884386.jpeg?auto=compress&cs=tinysrgb&w=900" alt="CDU"></div>
+        <span class="pgx-it-num">FRAME 02 / 05</span>
+        <h4 class="pgx-it-title">Crude Distillation Unit · 150K BPSD</h4>
+        <div class="pgx-it-exif">
+          <div><span>APERTURE</span><strong>f/5.6</strong></div>
+          <div><span>LENS</span><strong>35mm</strong></div>
+          <div><span>DATE</span><strong>1999.11</strong></div>
+        </div>
+      </div>
+      <div class="pgx-it">
+        <div class="pgx-it-img"><img src="https://images.pexels.com/photos/9407367/pexels-photo-9407367.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Steel Structure"></div>
+        <span class="pgx-it-num">FRAME 03 / 05</span>
+        <h4 class="pgx-it-title">Steel Structure · Construction</h4>
+        <div class="pgx-it-exif">
+          <div><span>APERTURE</span><strong>f/11</strong></div>
+          <div><span>LENS</span><strong>50mm</strong></div>
+          <div><span>DATE</span><strong>1998.06</strong></div>
+        </div>
+      </div>
+      <div class="pgx-it">
+        <div class="pgx-it-img"><img src="https://images.pexels.com/photos/3229014/pexels-photo-3229014.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Piping"></div>
+        <span class="pgx-it-num">FRAME 04 / 05</span>
+        <h4 class="pgx-it-title">Piping Works · Process Network</h4>
+        <div class="pgx-it-exif">
+          <div><span>APERTURE</span><strong>f/4.0</strong></div>
+          <div><span>LENS</span><strong>28mm</strong></div>
+          <div><span>DATE</span><strong>1999.04</strong></div>
+        </div>
+      </div>
+      <div class="pgx-it">
+        <div class="pgx-it-img"><img src="https://images.pexels.com/photos/3044479/pexels-photo-3044479.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Rayong Complex"></div>
+        <span class="pgx-it-num">FRAME 05 / 05</span>
+        <h4 class="pgx-it-title">Rayong Complex · Sunset</h4>
+        <div class="pgx-it-exif">
+          <div><span>APERTURE</span><strong>f/8.0</strong></div>
+          <div><span>LENS</span><strong>85mm</strong></div>
+          <div><span>DATE</span><strong>2000.08</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 뒤로가기 -->
+  <div class="back-nav-b">
+    <button class="btn-back-b" data-go="gsenc-renewal-v12-B.html">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      사업영역으로 돌아가기
+    </button>
+    <a href="/Business/Result.aspx" class="back-meta-b">전체 프로젝트 검색 →</a>
+  </div>
+
+  <!-- FOOTER -->
+  <!-- FOOTER -->
+  <div id="footer2">
+    <footer class="footer">
+      <div class="footer-menu-row">
+        <div class="foot-menu-grid">
+          <div class="foot-menu-col">
+            <a href="/Customer/CustomerSinmungo.aspx">사이버신문고</a>
+            <a href="/Service/Policy.aspx" class="privacy">개인정보처리방침</a>
+            <a href="/Service/EmailReject.aspx">이메일주소무단수집거부</a>
+            <a href="/Customer/CustomerQuestion.aspx">고객센터</a>
+          </div>
+          <div class="foot-menu-col">
+            <a href="/Service/Sitemap.aspx">사이트맵</a>
+            <a href="https://gsenc.nlobby.com" target="_blank">본사(그랑서울) 방문 예약</a>
+          </div>
+        </div>
+        <div class="foot-site-area">
+          <button class="btn-family" id="familyBtn2" onclick="toggleFamily2(event)">
+            Family Site <span class="chevron">∧</span>
+          </button>
+          <div class="familyList" id="familyList2">
+            <ul>
+              <li>
+                <div class="link_tit">Brand</div>
+                <div class="links"><a href="http://www.xi.co.kr/" target="_blank">Xi Korea</a></div>
+              </li>
+              <li>
+                <div class="link_tit">자회사</div>
+                <div class="links">
+                  <a href="http://www.elysian.co.kr/" target="_blank">엘리시안</a>
+                  <a href="http://www.xisnd.com/" target="_blank">자이S&amp;D</a>
+                  <a href="http://www.xicna.com/" target="_blank">자이C&amp;A</a>
+                  <a href="http://www.xiestec.co.kr/" target="_blank">자이에스텍</a>
+                  <a href="https://www.heimlab.co.kr" target="_blank">하임랩</a>
+                  <a href="http://www.zeitonm.com/" target="_blank">Zeit O&amp;M</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">B2B</div>
+                <div class="links">
+                  <a href="http://www.gstpms.com/index.html" target="_blank">TPMS Portal</a>
+                  <a href="https://www.withgsenc.com" target="_blank">조달 Portal</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">관계사</div>
+                <div class="links">
+                  <a href="http://www.gs.co.kr/" target="_blank">(주)GS</a>
+                  <a href="http://www.gsretail.com/" target="_blank">GS 리테일</a>
+                  <a href="http://www.fcseoul.com/" target="_blank">GS 스포츠</a>
+                  <a href="http://www.gscaltex.com/" target="_blank">GS 칼텍스</a>
+                  <a href="http://www.gseps.com/" target="_blank">GS EPS</a>
+                </div>
+              </li>
+              <li>
+                <div class="link_tit">기타</div>
+                <div class="links">
+                  <a href="http://www.gsencstory.com/" target="_blank">GS건설 아름다운이야기</a>
+                  <a href="http://www.elysianlc.com/" target="_blank">용인엘리시안러닝센터</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <p class="foot-copy">ⓒGS E&amp;C Corp.</p>
+        <div class="foot-social">
+          <a href="https://www.youtube.com/@channelgsenc" target="_blank" aria-label="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/gsenc_official" target="_blank" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="https://blog.naver.com/gsenc_official" target="_blank" aria-label="Naver Blog">
+            <svg viewBox="0 0 24 24"><path d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+
+</div><!-- /page-project -->
+
+
+<script>
+  window.__BIZ_URL  = 'gsenc-renewal-v12-B.html';
+  window.__PROJ_URL = 'gsenc-renewal-v12-B-project.html';
+<script>
+  /* ─── GNB Scroll & Brightness Detection ─── */
+  (function(){
+    const gnb = document.getElementById('gnb');
+
+    // 어두운 섹션 셀렉터 (히어로, 다크 배경 섹션)
+    const darkSections = ['.biz-hero','.proj-hero','.proj-feature','.proj-special','.proj-gal'];
+
+    function getActiveDarkSections(){
+      const page = document.querySelector('.page.active');
+      if(!page) return [];
+      return darkSections.map(s => page.querySelector(s)).filter(Boolean);
+    }
+
+    function isGnbOverDark(){
+      // GNB 하단 기준 위치
+      const gnbBottom = gnb.getBoundingClientRect().bottom;
+      const gnbMidY   = gnb.getBoundingClientRect().top + 32;
+      const sections  = getActiveDarkSections();
+      for(const sec of sections){
+        const r = sec.getBoundingClientRect();
+        if(r.top <= gnbMidY && r.bottom >= gnbMidY) return true;
+      }
+      return false;
+    }
+
+    function updateGnb(){
+      const scrollY = window.scrollY;
+      const overDark = isGnbOverDark();
+
+      // 스크롤 여부
+      gnb.classList.toggle('scrolled', scrollY > 30);
+
+      // 텍스트 색 결정
+      if(scrollY <= 30){
+        // 최상단: 히어로 위 → 항상 흰색
+        gnb.classList.add('light-text');
+        gnb.classList.remove('dark-text');
+      } else if(overDark){
+        gnb.classList.add('light-text');
+        gnb.classList.remove('dark-text');
+      } else {
+        gnb.classList.add('dark-text');
+        gnb.classList.remove('light-text');
+      }
+    }
+
+    window.addEventListener('scroll', updateGnb, {passive:true});
+    // MutationObserver로 페이지 전환 시에도 재계산
+    new MutationObserver(()=>{ setTimeout(updateGnb, 20); })
+      .observe(document.body, {attributes:true, subtree:true, attributeFilter:['class']});
+    updateGnb();
+  })();
+
+  /* ─── Page Switcher ─── */
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    document.querySelectorAll('.gnb-nav > li > a').forEach(a => a.classList.remove('active'));
+    if(id === 'business') document.getElementById('nav-biz').classList.add('active');
+    setTimeout(()=>{
+      const bg = document.querySelector('#page-' + id + ' .biz-hero-bg, #page-' + id + ' .proj-hero-bg');
+      if(bg){ bg.style.animation='none'; bg.offsetHeight; bg.style.animation='heroZoom 12s ease forwards'; }
+    }, 20);
+  }
+
+  /* ─── Interactive Timeline ─── */
+  (function(){
+    const section   = document.getElementById('tl-section');
+    const fill      = document.getElementById('tl-rail-fill');
+    const steps     = Array.from(document.querySelectorAll('.tl-step-item'));
+    const panel     = document.getElementById('tl-detail');
+    const dImg      = document.getElementById('tl-detail-img');
+    const dPhase    = document.getElementById('tl-detail-phase');
+    const dTitle    = document.getElementById('tl-detail-title');
+    const dBody     = document.getElementById('tl-detail-body');
+    const dYear     = document.getElementById('tl-detail-year');
+
+    let animated = false;
+    let selectedIdx = -1;
+
+    // 스크롤 진입 시 순차 활성화
+    const io = new IntersectionObserver(entries => {
+      if(entries[0].isIntersecting && !animated){
+        animated = true;
+        // 레일 채우기
+        setTimeout(() => { fill.style.width = '100%'; }, 100);
+        // 각 스텝 순차 활성화
+        steps.forEach((s, i) => {
+          setTimeout(() => {
+            s.classList.add('activated');
+          }, 200 + i * 380);
+        });
+      }
+    }, { threshold: 0.25 });
+    if(section) io.observe(section);
+
+    // 클릭 → 상세 패널 토글
+    steps.forEach((step, i) => {
+      step.addEventListener('click', () => {
+        const isSame = selectedIdx === i;
+
+        // 선택 해제
+        steps.forEach(s => s.classList.remove('selected'));
+        panel.classList.remove('open');
+
+        if(isSame){
+          selectedIdx = -1;
+          return;
+        }
+
+        // 선택
+        step.classList.add('selected');
+        selectedIdx = i;
+
+        // 패널 내용 채우기
+        dImg.src   = step.dataset.img;
+        dImg.alt   = step.dataset.nm;
+        dPhase.textContent  = step.dataset.phase;
+        dTitle.textContent  = step.dataset.nm;
+        dBody.textContent   = step.dataset.detail;
+        dYear.textContent   = step.dataset.yr;
+
+        // 패널 열기 (약간 딜레이)
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => { panel.classList.add('open'); });
+        });
+
+        // 패널로 부드럽게 스크롤
+        setTimeout(() => {
+          panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+        }, 100);
+      });
+    });
+  })();
+
+
+  function toggleFamily(e){
+    e.preventDefault();
+    const list = document.getElementById('familyList');
+    const btn  = document.getElementById('familyBtn');
+    list.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+  function toggleFamily2(e){
+    e.preventDefault();
+    const list = document.getElementById('familyList2');
+    const btn  = document.getElementById('familyBtn2');
+    if(!list) return;
+    list.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+  document.addEventListener('click', e=>{
+    ['','2'].forEach(suffix=>{
+      const btn  = document.getElementById('familyBtn' + suffix);
+      const list = document.getElementById('familyList' + suffix);
+      if(btn && list && !e.target.closest('#familyBtn'+suffix) && !e.target.closest('#familyList'+suffix)){
+        list.classList.remove('open');
+        btn.classList.remove('open');
+      }
+    });
+  });
+</script>
+
+
+  /* ─── Simple router: any element with [data-go] navigates on click ─── */
+  (function(){
+    function bind(){
+      document.querySelectorAll('[data-go]').forEach(function(el){
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          var url = el.getAttribute('data-go');
+          if(url) window.location.href = url;
+        });
+      });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', bind);
+    } else {
+      bind();
+    }
+    // showPage fallback (legacy onclick에서 호출되어도 동작하게)
+    window.showPage = function(id){
+      var url = (id === 'project') ? window.__PROJ_URL : window.__BIZ_URL;
+      if(url) window.location.href = url;
+    };
+  })();
+
+  /* ─── B안 · Gantt 클릭 → 상세 패널 ─── */
+  (function(){
+    const rows   = Array.from(document.querySelectorAll('.ptg-row'));
+    const panel  = document.getElementById('ptg-detail');
+    if(!rows.length || !panel) return;
+    const dImg   = document.getElementById('ptg-detail-img');
+    const dPhase = document.getElementById('ptg-detail-phase');
+    const dTitle = document.getElementById('ptg-detail-title');
+    const dBody  = document.getElementById('ptg-detail-body');
+    const dYr    = document.getElementById('ptg-detail-yr');
+    let selectedIdx = -1;
+
+    rows.forEach((row, i) => {
+      row.addEventListener('click', () => {
+        const isSame = selectedIdx === i;
+        rows.forEach(r => r.style.background = '');
+        panel.classList.remove('open');
+
+        if(isSame){ selectedIdx = -1; return; }
+
+        row.style.background = 'var(--off-white)';
+        selectedIdx = i;
+
+        dImg.src          = row.dataset.img;
+        dImg.alt          = row.dataset.nm;
+        dPhase.textContent = row.dataset.phase;
+        dTitle.textContent = row.dataset.nm;
+        dBody.textContent  = row.dataset.detail;
+        dYr.textContent    = row.dataset.yr;
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => panel.classList.add('open'));
+        });
+        setTimeout(() => panel.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+      });
+    });
+  })();
+
+  /* ─── 데이터 바·차트 진입 애니메이션 ─── */
+  (function(){
+    const targets = document.querySelectorAll('.biz-card-bar-fill,.pf-gauge-bar-fill,.pi-vis-bar-fill');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          const el = e.target;
+          const w = getComputedStyle(el).getPropertyValue('--w').trim();
+          if(w) el.style.width = w;
+          else {
+            const inline = el.style.cssText.match(/--w:\s*([^;]+)/);
+            if(inline) el.style.width = inline[1];
+          }
+          io.unobserve(el);
+        }
+      });
+    }, { threshold:0.3 });
+    targets.forEach(t => io.observe(t));
+  })();
+
+</script>
+
+</body>
+</html>

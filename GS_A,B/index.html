@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>GS건설 웹사이트 리뉴얼 — v12 시안</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+    html { -webkit-font-smoothing:antialiased; }
+    body {
+      font-family:'Noto Sans KR',sans-serif;
+      background:#F6F6F4; color:#111111;
+      min-height:100dvh;
+      display:flex; flex-direction:column;
+    }
+    .idx-hd {
+      padding:80px 80px 0;
+      display:flex; justify-content:space-between; align-items:flex-start;
+    }
+    .idx-eyebrow {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      letter-spacing:3px; text-transform:uppercase;
+      color:#666666; margin-bottom:18px; display:block;
+    }
+    .idx-h1 {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(56px,7vw,108px);
+      font-weight:700; line-height:0.9; letter-spacing:1px;
+      color:#111111;
+    }
+    .idx-meta {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:400;
+      color:#666666; letter-spacing:1.6px;
+      text-transform:uppercase; text-align:right;
+    }
+    .idx-meta strong { display:block; font-size:14px; color:#111111; margin-top:6px; }
+
+    .idx-sub {
+      padding:30px 80px 60px;
+      max-width:720px;
+      font-size:14px; font-weight:300;
+      color:#666666; line-height:1.95;
+    }
+
+    .idx-grid {
+      flex:1;
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:0;
+      border-top:1px solid #E0E0DE;
+    }
+    .idx-card {
+      padding:80px 80px;
+      background:#FFFFFF;
+      border-right:1px solid #E0E0DE;
+      display:flex; flex-direction:column;
+      text-decoration:none; color:inherit;
+      cursor:pointer;
+      transition:background 0.4s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .idx-card:last-child { border-right:none; }
+    .idx-card:hover { background:#F6F6F4; }
+    .idx-card::before {
+      content:''; position:absolute; left:0; top:0;
+      width:100%; height:3px; background:#111111;
+      transform:scaleX(0); transform-origin:left;
+      transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+    .idx-card:hover::before { transform:scaleX(1); }
+
+    .idx-card-num {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      color:#666666; letter-spacing:2.4px;
+      margin-bottom:30px;
+      display:flex; align-items:center; gap:18px;
+    }
+    .idx-card-num::after {
+      content:''; flex:1; height:1px; background:#E0E0DE;
+      max-width:120px;
+    }
+    .idx-card-en {
+      font-family:'Titillium Web',sans-serif;
+      font-size:clamp(44px,4.8vw,76px);
+      font-weight:700; line-height:0.95; letter-spacing:0.5px;
+      color:#111111; margin-bottom:14px;
+    }
+    .idx-card-tag {
+      font-family:'Titillium Web',sans-serif;
+      font-size:11px; font-weight:600;
+      letter-spacing:2.4px; text-transform:uppercase;
+      color:#666666; margin-bottom:30px;
+    }
+    .idx-card-desc {
+      font-size:13.5px; font-weight:300;
+      color:#666666; line-height:2;
+      max-width:480px; margin-bottom:40px;
+    }
+    .idx-card-features {
+      display:flex; flex-direction:column; gap:0;
+      margin-bottom:50px;
+    }
+    .idx-card-feat {
+      padding:12px 0;
+      border-top:1px solid #E0E0DE;
+      display:grid; grid-template-columns:90px 1fr;
+      gap:18px; align-items:baseline;
+    }
+    .idx-card-feat:last-child { border-bottom:1px solid #E0E0DE; }
+    .idx-card-feat-lbl {
+      font-family:'Titillium Web',sans-serif;
+      font-size:9.5px; font-weight:600;
+      letter-spacing:1.6px; text-transform:uppercase;
+      color:#999999;
+    }
+    .idx-card-feat-val {
+      font-size:12.5px; font-weight:400;
+      color:#111111; letter-spacing:-0.2px;
+    }
+    .idx-card-cta {
+      margin-top:auto;
+      font-family:'Titillium Web',sans-serif;
+      font-size:12px; font-weight:600;
+      letter-spacing:2px; text-transform:uppercase;
+      color:#111111;
+      display:inline-flex; align-items:center; gap:14px;
+      padding-bottom:10px;
+      border-bottom:1px solid #111111;
+      width:fit-content;
+      transition:gap 0.3s;
+    }
+    .idx-card:hover .idx-card-cta { gap:24px; }
+    .idx-card-cta svg {
+      width:16px; height:11px; stroke:currentColor;
+      fill:none; stroke-width:1.6;
+    }
+
+    .idx-foot {
+      padding:30px 80px;
+      border-top:1px solid #E0E0DE;
+      display:flex; justify-content:space-between; align-items:center;
+      font-family:'Titillium Web',sans-serif;
+      font-size:10.5px; font-weight:400;
+      color:#999999; letter-spacing:1px;
+      text-transform:uppercase;
+    }
+
+    @media (max-width:1023px) {
+      .idx-hd { padding:60px 40px 0; flex-direction:column; gap:24px; }
+      .idx-meta { text-align:left; }
+      .idx-sub { padding:24px 40px 40px; }
+      .idx-grid { grid-template-columns:1fr; }
+      .idx-card { padding:60px 40px; border-right:none; border-bottom:1px solid #E0E0DE; }
+      .idx-card:last-child { border-bottom:none; }
+      .idx-foot { padding:24px 40px; flex-direction:column; gap:8px; align-items:flex-start; }
+    }
+    @media (max-width:560px) {
+      .idx-hd { padding:50px 24px 0; }
+      .idx-h1 { font-size:44px; }
+      .idx-sub { padding:20px 24px 30px; }
+      .idx-card { padding:50px 24px; }
+      .idx-card-en { font-size:38px; }
+      .idx-foot { padding:20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="idx-hd">
+    <div>
+      <span class="idx-eyebrow">GS E&amp;C — Renewal Concept v12</span>
+      <h1 class="idx-h1">DESIGN<br>REVIEW</h1>
+    </div>
+    <div class="idx-meta">02 Variants · Side-by-side<strong>2024.Q4 PROPOSAL</strong></div>
+  </header>
+
+  <p class="idx-sub">
+    GS건설 웹사이트 리뉴얼 v12 — 사업영역 서브메인 + TPI Refinery 프로젝트 상세 페이지를 두 가지 디자인 방향으로 제안합니다. 각 시안은 동일한 콘텐츠와 GNB·푸터를 공유하지만 레이아웃 톤이 다릅니다. 카드를 클릭해 시안을 검수해주세요.
+  </p>
+
+  <div class="idx-grid">
+
+    <!-- A안 -->
+    <a class="idx-card" href="gsenc-renewal-v12-A.html">
+      <div class="idx-card-num">VARIANT A / 02</div>
+      <h2 class="idx-card-en">Editorial<br>Long-Form</h2>
+      <div class="idx-card-tag">시네마틱 · 좌우 비대칭 스플릿</div>
+      <p class="idx-card-desc">
+        수직 시네마틱 시퀀스로 전개되는 에디토리얼 톤. 5개 사업이 풀폭으로 한 번에 한 섹터씩 등장하고, 좌우가 번갈아 뒤집힙니다. 라지 타이포와 여백으로 위계를 표현하며 브랜드 무게감을 강조합니다.
+      </p>
+      <div class="idx-card-features">
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Hero</span><span class="idx-card-feat-val">Split 60 / 40 + 메타 컬럼</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Sectors</span><span class="idx-card-feat-val">5 vertical full-width rows</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Featured</span><span class="idx-card-feat-val">풀블리드 시네마틱 + 스탯 바</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Timeline</span><span class="idx-card-feat-val">세로 / 좌측 sticky 연도 rail</span></div>
+      </div>
+      <span class="idx-card-cta">Open Variant A <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </a>
+
+    <!-- B안 -->
+    <a class="idx-card" href="gsenc-renewal-v12-B.html">
+      <div class="idx-card-num">VARIANT B / 02</div>
+      <h2 class="idx-card-en">Data Viz<br>Dashboard</h2>
+      <div class="idx-card-tag">차트 · 좌표 · Mono-Numeric</div>
+      <p class="idx-card-desc">
+        IR·대시보드 톤으로 정보를 시각화. 데이터 카드, 좌표 오버레이, sparkline, Gantt 차트 등 mono-numeric 표현으로 GS건설의 글로벌 사업 역량을 정량적으로 드러냅니다. 숫자가 주인공인 화면입니다.
+      </p>
+      <div class="idx-card-features">
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Hero</span><span class="idx-card-feat-val">좌측 H1 + 우측 라이브 티커</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Sectors</span><span class="idx-card-feat-val">5 데이터 카드 + bar / sparkline</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Featured</span><span class="idx-card-feat-val">Stats panel + gauge + progress</span></div>
+        <div class="idx-card-feat"><span class="idx-card-feat-lbl">Timeline</span><span class="idx-card-feat-val">Gantt 차트 (5 phases × 5 years)</span></div>
+      </div>
+      <span class="idx-card-cta">Open Variant B <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </a>
+
+  </div>
+
+  <footer class="idx-foot">
+    <span>GS E&amp;C · Website Renewal v12 · Design Review</span>
+    <span>02 Variants × 2 Pages · 4 Files Total</span>
+  </footer>
+
+</body>
+</html>
